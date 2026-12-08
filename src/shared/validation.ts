@@ -52,6 +52,20 @@ export function isReservedAlias(alias: string): boolean {
   return RESERVED_ALIAS_SET.has(normalizeAlias(alias));
 }
 
+export function normalizeDestinationUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  // Leave explicit schemes (http:, https:, javascript:, ftp:, etc.) untouched
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    return trimmed;
+  }
+  // Auto-prepend https:// for bare domains like "flejet.in" or "flejet.in/path"
+  if (!/\s/.test(trimmed) && /^[^/]+\.[^/]+/.test(trimmed)) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
 export function isSafeHttpUrl(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
   if (!trimmed || trimmed.length > DESTINATION_URL_MAX_LENGTH) {
@@ -152,6 +166,7 @@ export const destinationUrlSchema = z
     DESTINATION_URL_MAX_LENGTH,
     `Destination URL must be at most ${DESTINATION_URL_MAX_LENGTH} characters`,
   )
+  .transform(normalizeDestinationUrl)
   .refine(isSafeHttpUrl, {
     message: 'Destination URL must be a valid http:// or https:// URL',
   });

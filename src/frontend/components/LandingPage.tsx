@@ -31,6 +31,7 @@ import {
   UsoppSvg,
 } from '@/frontend/components/AnimeCharacters';
 import { CustomerLogosStrip } from '@/frontend/components/LandingInteractiveDemo';
+import { ThemeToggle } from '@/frontend/components/ThemeToggle';
 import { subscribeAuthState } from '@/frontend/lib/firebase-auth';
 
 export function LandingPage() {
@@ -104,6 +105,7 @@ export function LandingPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link
               href="/login"
               className="px-3 py-1.5 text-sm font-bold text-[#111111] underline-offset-4 hover:underline"
@@ -145,10 +147,11 @@ export function LandingPage() {
             <div className="flex flex-1 items-center gap-2.5 px-2.5">
               <Link2 className="h-4 w-4 shrink-0 text-neutral-400" />
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 value={heroUrl}
                 onChange={(e) => setHeroUrl(e.target.value)}
-                placeholder="Paste a long URL to test it right here..."
+                placeholder="Paste a long URL (e.g. flejet.in)..."
                 required
                 className="w-full bg-transparent py-2 text-sm font-medium text-[#111111] placeholder-neutral-400 focus:outline-none"
               />

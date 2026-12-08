@@ -22,9 +22,10 @@ import {
 } from 'lucide-react';
 import type { CampaignDTO, LinkDTO } from '@/shared/types';
 import { DEFAULT_QR_CONFIG } from '@/shared/constants';
-import { isValidQrTarget } from '@/shared/validation';
+import { isValidQrTarget, normalizeDestinationUrl } from '@/shared/validation';
 import { apiClient, ApiClientError, formatShortUrl } from '@/frontend/lib/api-client';
 import { BulkCreateModal } from '@/frontend/components/BulkCreateModal';
+import { SiteFavicon } from '@/frontend/components/SiteFavicon';
 
 interface QuickCreateCardProps {
   campaigns: CampaignDTO[];
@@ -67,7 +68,7 @@ export function QuickCreateCard({ campaigns, onLinkCreated }: QuickCreateCardPro
     setErrorMsg(null);
     setCreatedLink(null);
 
-    const trimmedUrl = destinationUrl.trim();
+    const trimmedUrl = normalizeDestinationUrl(destinationUrl);
     if (!trimmedUrl) {
       setErrorMsg('Please enter a destination URL.');
       return;
@@ -204,16 +205,17 @@ export function QuickCreateCard({ campaigns, onLinkCreated }: QuickCreateCardPro
           <form onSubmit={handleCreateLink}>
             {/* Row 1: Destination URL */}
             <div className="flex items-center gap-3 border-b border-[#F1F5F9] px-4 py-3.5 sm:px-5">
-              <Link2 className="h-4 w-4 shrink-0 text-slate-400" />
+              <SiteFavicon url={destinationUrl} className="h-4 w-4" />
               <input
                 id="quick-destination-url"
-                type="url"
+                type="text"
+                inputMode="url"
                 value={destinationUrl}
                 onChange={(e) => {
                   setDestinationUrl(e.target.value);
                   if (errorMsg) setErrorMsg(null);
                 }}
-                placeholder="Enter your long URL..."
+                placeholder="Enter your long URL (e.g. flejet.in)..."
                 aria-label="Enter your destination URL"
                 required
                 className="w-full bg-transparent text-sm text-[#0B1736] placeholder-slate-400 focus:outline-none"

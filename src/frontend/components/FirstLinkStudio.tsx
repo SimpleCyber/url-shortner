@@ -15,10 +15,11 @@ import {
 } from 'lucide-react';
 import type { LinkDTO } from '@/shared/types';
 import { DEFAULT_QR_CONFIG } from '@/shared/constants';
-import { isValidQrTarget } from '@/shared/validation';
+import { isValidQrTarget, normalizeDestinationUrl } from '@/shared/validation';
 import { apiClient, ApiClientError, formatShortUrl } from '@/frontend/lib/api-client';
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
 import { BitlyShortenDiagram, BitlyWordmark } from '@/frontend/components/BitlyIllustration';
+import { SiteFavicon } from '@/frontend/components/SiteFavicon';
 import { subscribeAuthState, type AuthUser } from '@/frontend/lib/firebase-auth';
 
 interface FirstLinkStudioProps {
@@ -93,7 +94,7 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
       return;
     }
 
-    const trimmedUrl = destinationUrl.trim();
+    const trimmedUrl = normalizeDestinationUrl(destinationUrl);
     if (!trimmedUrl) {
       setErrorMsg('Please enter a destination URL.');
       return;
@@ -201,17 +202,21 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
                 >
                   Enter your destination URL
                 </label>
-                <input
-                  id="first-link-url"
-                  type="url"
-                  value={destinationUrl}
-                  onChange={(e) => {
-                    setDestinationUrl(e.target.value);
-                    if (errorMsg) setErrorMsg(null);
-                  }}
-                  placeholder="https://example.com/my-long-url"
-                  className="mt-2 w-full rounded-md border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B1736] placeholder-slate-400 transition focus:border-[#2A5BD7] focus:outline-none focus:ring-2 focus:ring-[#2A5BD7]/15"
-                />
+                <div className="mt-2 flex items-center gap-2.5 rounded-md border border-[#CBD5E1] bg-white px-3.5 py-2.5 focus-within:border-[#2A5BD7] focus-within:ring-2 focus-within:ring-[#2A5BD7]/15">
+                  <SiteFavicon url={destinationUrl} className="h-4 w-4" />
+                  <input
+                    id="first-link-url"
+                    type="text"
+                    inputMode="url"
+                    value={destinationUrl}
+                    onChange={(e) => {
+                      setDestinationUrl(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
+                    }}
+                    placeholder="https://example.com/my-long-url or flejet.in"
+                    className="w-full bg-transparent text-sm text-[#0B1736] placeholder-slate-400 focus:outline-none"
+                  />
+                </div>
 
                 <button
                   type="button"

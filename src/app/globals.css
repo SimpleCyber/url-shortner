@@ -13,6 +13,12 @@
     overflow-x: clip;
   }
 
+  html.dark,
+  html.dark body {
+    background-color: #0B0F19;
+    color: #F8FAFC;
+  }
+
   code,
   pre,
   .font-mono {
@@ -22,6 +28,71 @@
   * {
     box-sizing: border-box;
   }
+}
+
+/* Global Dark Mode Surface & Text Adaptation */
+html.dark .bg-white,
+html.dark .bg-\[\#FFFFFF\] {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-\[\#F4F6FA\],
+html.dark .bg-\[\#FAFAFA\],
+html.dark .bg-\[\#FAFBFD\],
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: #0B0F19 !important;
+}
+
+html.dark .bg-\[\#FBF7EE\],
+html.dark .bg-\[\#F7EED7\],
+html.dark .bg-\[\#F4F1EA\],
+html.dark .bg-\[\#FEFCE8\],
+html.dark .bg-\[\#E0F2FE\],
+html.dark .bg-\[\#F5F3FF\],
+html.dark .bg-\[\#ECFDF5\],
+html.dark .bg-\[\#FDF2F8\],
+html.dark .bg-\[\#FFF7ED\] {
+  background-color: #131B2E !important;
+}
+
+html.dark .border-\[\#E2E7F0\],
+html.dark .border-\[\#DBE0EB\],
+html.dark .border-\[\#CBD5E1\],
+html.dark .border-\[\#E5E7EB\],
+html.dark .border-\[\#111111\],
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #263147 !important;
+}
+
+html.dark .text-\[\#111111\],
+html.dark .text-\[\#0B1736\],
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #F8FAFC !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-neutral-700,
+html.dark .text-neutral-600 {
+  color: #CBD5E1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-neutral-500 {
+  color: #94A3B8 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #F8FAFC;
 }
 
 @layer utilities {
