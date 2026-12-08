@@ -70,14 +70,14 @@ export function LandingPage() {
             </Link>
             <Link
               href="/signup"
-              className="hidden rounded-md border border-[#2A5BD7] px-3.5 py-2 text-sm font-semibold text-[#2A5BD7] transition hover:bg-[#EEF4FF] sm:inline-flex"
+              className="hidden rounded-md border border-[#111111] px-3.5 py-2 text-sm font-semibold text-[#111111] transition hover:bg-neutral-100 sm:inline-flex"
             >
               Sign up Free
             </Link>
             <button
               type="button"
               onClick={() => setShowWorkspaceModal(true)}
-              className="rounded-md bg-[#2A5BD7] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#1E46B3]"
+              className="rounded-md bg-[#111111] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#262626]"
             >
               Open Workspace
             </button>
@@ -85,11 +85,11 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Deep Navy Bitly Hero */}
-      <section className="bg-[#031F39] px-4 py-16 text-white sm:px-6 sm:py-24">
+      {/* Deep Monochrome Ink Hero */}
+      <section className="bg-[#0D0D0D] px-4 py-16 text-white sm:px-6 sm:py-24">
         <div className="mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#FDE68A]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#EE6123]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-neutral-200">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
             Privacy-safe link intelligence · No raw IPs stored
           </span>
 
@@ -148,7 +148,7 @@ export function LandingPage() {
             <button
               type="button"
               onClick={() => setShowWorkspaceModal(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#EE6123] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#D95319]"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#262626]"
             >
               <span>Shorten link</span>
               <ArrowRight className="h-4 w-4" />
@@ -260,7 +260,7 @@ export function LandingPage() {
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <span>Remember: losing your workspace name means losing access to its data</span>
+                <span>Track clicks, QR scans, and UTM campaigns in real time</span>
               </li>
             </ul>
           </div>

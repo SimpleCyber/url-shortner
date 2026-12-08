@@ -353,7 +353,7 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
               disabled={!canSubmit || submitting}
               className={`rounded-md px-5 py-2 text-sm font-semibold transition ${
                 canSubmit && !submitting
-                  ? 'bg-[#2A5BD7] text-white hover:bg-[#1E46B3]'
+                  ? 'bg-[#111111] text-white hover:bg-[#262626]'
                   : 'cursor-not-allowed bg-[#D8DEE6] text-white'
               }`}
             >

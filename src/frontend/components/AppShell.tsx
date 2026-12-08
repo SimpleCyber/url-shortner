@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   BarChart3,
   ChevronLeft,
   ChevronRight,
@@ -24,7 +23,6 @@ import {
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
 import { LandingPage } from '@/frontend/components/LandingPage';
 import { WorkspaceGate } from '@/frontend/components/WorkspaceGate';
-import { WorkspaceWarningBanner } from '@/frontend/components/WorkspaceWarningBanner';
 import {
   signOutAuth,
   subscribeAuthState,
@@ -50,7 +48,7 @@ const NAV_ITEMS: NavItem[] = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { workspace, warning, isLoading, leaveWorkspace } = useWorkspace();
+  const { workspace, isLoading, leaveWorkspace } = useWorkspace();
 
   const [railExpanded, setRailExpanded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -66,12 +64,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-[#F4F6FA]">
+      <div className="flex min-h-screen w-full items-center justify-center bg-[#FAFAFA]">
         <div className="flex flex-col items-center gap-3">
-          <div className="flex h-11 w-11 animate-pulse items-center justify-center rounded-xl bg-[#EE6123] text-xl font-bold text-white">
-            b
-          </div>
-          <p className="text-sm font-medium text-slate-600">Loading workspace...</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="Loading"
+            className="h-11 w-11 animate-pulse rounded-xl object-contain"
+          />
+          <p className="text-sm font-medium text-neutral-600">Loading workspace...</p>
         </div>
       </div>
     );
@@ -117,12 +118,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className={`flex items-center gap-2.5 overflow-hidden ${railExpanded ? 'w-full px-1' : ''}`}
             title="Home"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EE6123] text-base font-extrabold text-white">
-              b
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Brand logo"
+              className="h-8 w-8 shrink-0 rounded-lg object-contain"
+            />
             {railExpanded && (
-              <span className="truncate text-base font-bold tracking-tight text-[#0B1736]">
-                bitly
+              <span className="truncate text-base font-extrabold tracking-tight text-[#111111]">
+                LinkStudio
               </span>
             )}
           </Link>
@@ -143,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="px-2.5 pb-2 pt-2">
           <Link
             href="/"
-            className={`flex h-9 items-center justify-center gap-2 rounded-md bg-[#022D94] font-semibold text-white transition hover:bg-[#012273] ${
+            className={`flex h-9 items-center justify-center gap-2 rounded-md bg-[#111111] font-semibold text-white transition hover:bg-[#262626] ${
               railExpanded ? 'w-full px-3' : 'w-9'
             }`}
             title="Quick create"
@@ -163,7 +167,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[#022D94]"
+                    className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[#111111]"
                   />
                 )}
                 <Link
@@ -171,8 +175,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   title={item.label}
                   className={`flex h-9 w-full items-center gap-3 rounded-md px-2 text-sm font-medium transition ${
                     active
-                      ? 'bg-[#EEF4FF] text-[#022D94]'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-[#0B1736]'
+                      ? 'bg-neutral-100 text-[#111111]'
+                      : 'text-neutral-600 hover:bg-neutral-100 hover:text-[#111111]'
                   } ${railExpanded ? '' : 'justify-center'}`}
                 >
                   <Icon className="h-[18px] w-[18px] shrink-0" />
@@ -198,10 +202,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2.5"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EE6123] text-lg font-extrabold text-white">
-                  b
-                </span>
-                <span className="text-base font-bold text-slate-900">Bitly Studio</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo.png"
+                  alt="Brand logo"
+                  className="h-8 w-8 rounded-lg object-contain"
+                />
+                <span className="text-base font-extrabold text-[#111111]">LinkStudio</span>
               </Link>
               <button
                 type="button"
@@ -282,9 +289,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Menu className="h-5 w-5" />
               </button>
               <Link href="/" className="flex items-center gap-1.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EE6123] text-sm font-extrabold text-white">
-                  b
-                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo.png"
+                  alt="Brand logo"
+                  className="h-7 w-7 rounded-md object-contain"
+                />
               </Link>
             </div>
 
@@ -356,36 +366,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           </div>
-
-          {/* Persistent Guest Workspace Reminder Strip */}
-          {!authUser && (
-            <div className="border-t border-amber-200/80 bg-amber-50/90 px-3 py-1.5 text-xs text-amber-950 sm:px-6">
-              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                  <p className="truncate sm:whitespace-normal">
-                    <span className="font-semibold">{workspace.name}:</span> Save your workspace
-                    name — losing it means permanently losing access to all data.
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  <Link
-                    href="/login"
-                    className="font-semibold text-[#2A5BD7] hover:underline"
-                  >
-                    Sign in
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSwitcherOpen(true)}
-                    className="font-semibold text-amber-900 underline decoration-amber-400 underline-offset-2 hover:text-amber-950"
-                  >
-                    Details
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
         </header>
 
         {/* Page Content */}
@@ -411,12 +391,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <div className="space-y-4 text-sm text-slate-600">
-              <WorkspaceWarningBanner
-                workspaceName={workspace.name}
-                normalizedName={workspace.normalizedName}
-                warning={warning}
-              />
-              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="space-y-2 rounded-lg border border-[#E2E7F0] bg-[#FAFBFD] p-4">
+                <p className="font-semibold text-[#0B1736]">Active Workspace</p>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  Workspace: <span className="font-semibold text-[#0B1736]">{workspace.name}</span>{' '}
+                  (<span className="font-mono">{workspace.normalizedName}</span>)
+                </p>
+              </div>
+              <div className="space-y-2 rounded-lg border border-[#E2E7F0] bg-[#FAFBFD] p-4">
                 <p className="font-semibold text-slate-900">Privacy-Safe Telemetry</p>
                 <p className="text-xs leading-relaxed text-slate-600">
                   Every click captures timestamp, referrer hostname (no query tokens), device/OS/browser,
@@ -462,12 +444,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <X className="h-5 w-5" />
               </button>
             </div>
-
-            <WorkspaceWarningBanner
-              workspaceName={workspace.name}
-              normalizedName={workspace.normalizedName}
-              warning={warning}
-            />
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <Link

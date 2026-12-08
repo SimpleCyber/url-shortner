@@ -258,8 +258,8 @@ export function QuickCreateCard({ campaigns, onLinkCreated }: QuickCreateCardPro
                   disabled={submitting}
                   className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition ${
                     destinationUrl.trim()
-                      ? 'bg-[#2A5BD7] text-white hover:bg-[#1E46B3]'
-                      : 'bg-[#E2E8F0] text-slate-500 hover:bg-[#CBD5E1] hover:text-[#0B1736]'
+                      ? 'bg-[#111111] text-white hover:bg-[#262626]'
+                      : 'bg-[#E2E8F0] text-slate-500 hover:bg-[#CBD5E1] hover:text-[#111111]'
                   } disabled:opacity-60`}
                 >
                   {submitting ? 'Creating...' : 'Create your short link'}

@@ -3,10 +3,9 @@
 import React, { useState } from 'react';
 import { Check, Copy, Lock, LogOut, ShieldCheck } from 'lucide-react';
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
-import { WorkspaceWarningBanner } from '@/frontend/components/WorkspaceWarningBanner';
 
 export function SettingsView() {
-  const { workspace, warning, leaveWorkspace } = useWorkspace();
+  const { workspace, leaveWorkspace } = useWorkspace();
   const [copied, setCopied] = useState(false);
 
   if (!workspace) return null;
@@ -74,11 +73,6 @@ export function SettingsView() {
           </div>
         </div>
 
-        <WorkspaceWarningBanner
-          workspaceName={workspace.name}
-          normalizedName={workspace.normalizedName}
-          warning={warning}
-        />
       </section>
 
       {/* Privacy & Security Overview */}

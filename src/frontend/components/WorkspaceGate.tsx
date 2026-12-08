@@ -4,18 +4,16 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, KeyRound, PlusCircle } from 'lucide-react';
 import {
-  LOST_WORKSPACE_WARNING,
   WORKSPACE_NAME_MAX_LENGTH,
   WORKSPACE_NAME_MIN_LENGTH,
 } from '@/shared/constants';
 import { normalizeWorkspaceName, workspaceNameInputSchema } from '@/shared/validation';
 import { ApiClientError } from '@/frontend/lib/api-client';
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
-import { WorkspaceWarningBanner } from '@/frontend/components/WorkspaceWarningBanner';
 import { BitlyShortenDiagram, BitlyWordmark } from '@/frontend/components/BitlyIllustration';
 
 export function WorkspaceGate() {
-  const { createWorkspace, enterWorkspace, warning } = useWorkspace();
+  const { createWorkspace, enterWorkspace } = useWorkspace();
   const [mode, setMode] = useState<'create' | 'enter'>('create');
   const [name, setName] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -180,13 +178,10 @@ export function WorkspaceGate() {
               </div>
             )}
 
-            {/* Prominent Lost-Name Warning */}
-            <WorkspaceWarningBanner warning={warning || LOST_WORKSPACE_WARNING} />
-
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#2A5BD7] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E46B3] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <span>{mode === 'create' ? 'Creating workspace...' : 'Entering workspace...'}</span>

@@ -49,9 +49,10 @@ function BitlyEcosystemIllustration() {
         <div className="absolute h-56 w-56 rounded-full border border-dashed border-[#2A5BD7]/30" />
         <div className="absolute h-36 w-36 rounded-full border border-[#2A5BD7]/20" />
 
-        {/* Central Bitly Hub */}
-        <div className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-[#EE6123] text-4xl font-extrabold text-white shadow-md ring-8 ring-white/80">
-          b
+        {/* Central Mascot Hub */}
+        <div className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-white p-3 shadow-md ring-8 ring-white/80">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Brand logo" className="h-full w-full object-contain" />
         </div>
 
         {/* Top Node: Short Links */}
@@ -312,7 +313,7 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
             <button
               type="submit"
               disabled={submitting || googleSubmitting}
-              className="w-full rounded-md bg-[#2A5BD7] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E46B3] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-md bg-[#111111] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting
                 ? isLogin
