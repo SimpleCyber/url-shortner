@@ -83,7 +83,7 @@ export async function signInWithGoogle(): Promise<AuthUser> {
   const auth = getFirebaseAuth();
   if (!auth) {
     throw new Error(
-      'Firebase Auth is not configured. Add FIREBASE_* keys to .env.local.',
+      'Firebase Auth is not configured. Add NEXT_PUBLIC_FIREBASE_* keys to .env.local.',
     );
   }
   const provider = new GoogleAuthProvider();
@@ -96,7 +96,7 @@ export async function signInWithEmail(email: string, password: string): Promise<
   const auth = getFirebaseAuth();
   if (!auth) {
     throw new Error(
-      'Firebase Auth is not configured. Add FIREBASE_* keys to .env.local.',
+      'Firebase Auth is not configured. Add NEXT_PUBLIC_FIREBASE_* keys to .env.local.',
     );
   }
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -111,7 +111,7 @@ export async function signUpWithEmail(
   const auth = getFirebaseAuth();
   if (!auth) {
     throw new Error(
-      'Firebase Auth is not configured. Add FIREBASE_* keys to .env.local.',
+      'Firebase Auth is not configured. Add NEXT_PUBLIC_FIREBASE_* keys to .env.local.',
     );
   }
   const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
@@ -125,7 +125,7 @@ export async function resetPasswordWithEmail(email: string): Promise<void> {
   const auth = getFirebaseAuth();
   if (!auth) {
     throw new Error(
-      'Firebase Auth is not configured. Add FIREBASE_* keys to .env.local.',
+      'Firebase Auth is not configured. Add NEXT_PUBLIC_FIREBASE_* keys to .env.local.',
     );
   }
   await sendPasswordResetEmail(auth, email.trim());
