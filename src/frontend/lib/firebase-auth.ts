@@ -4,11 +4,10 @@ import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
   getAuth,
-  getRedirectResult,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithRedirect,
+  signInWithPopup,
   signOut,
   updateProfile,
   type Auth,
@@ -80,7 +79,7 @@ export function subscribeAuthState(cb: (user: AuthUser | null) => void): Unsubsc
   });
 }
 
-export async function signInWithGoogle(): Promise<void> {
+export async function signInWithGoogle(): Promise<AuthUser> {
   const auth = getFirebaseAuth();
   if (!auth) {
     throw new Error(
@@ -89,14 +88,8 @@ export async function signInWithGoogle(): Promise<void> {
   }
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
-  await signInWithRedirect(auth, provider);
-}
-
-export async function completeGoogleRedirectSignIn(): Promise<AuthUser | null> {
-  const auth = getFirebaseAuth();
-  if (!auth) return null;
-  const result = await getRedirectResult(auth);
-  return result ? toAuthUser(result.user) : null;
+  const cred = await signInWithPopup(auth, provider);
+  return toAuthUser(cred.user);
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<AuthUser> {

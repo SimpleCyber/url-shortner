@@ -98,63 +98,64 @@ const DEMO_CAMPAIGNS = [
   { name: 'Direct Outreach', source: 'linkedin', medium: 'social', clicks: 224, pct: 31 },
 ];
 
-/** Customer logo SVGs (original geometric marks) */
+/** Allied Pirate Crew SVGs (original geometric nautical marks) */
 export function CustomerLogosStrip() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <p className="text-center text-xs font-semibold uppercase tracking-widest text-neutral-400">
-        Trusted by fast-moving product &amp; marketing teams
+      <p className="text-center text-xs font-black uppercase tracking-widest text-[#B91C1C]">
+        Trusted by Grand Line Fleets &amp; Creator Crews
       </p>
-      <div className="mt-6 grid grid-cols-2 items-center justify-items-center gap-6 text-neutral-500 sm:grid-cols-3 md:grid-cols-6">
-        {/* Northstar */}
-        <div className="flex items-center gap-2 transition hover:text-[#111111]">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-            <path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2z" />
-          </svg>
-          <span className="text-sm font-bold tracking-tight">Northstar</span>
-        </div>
-
-        {/* Veloce */}
-        <div className="flex items-center gap-2 transition hover:text-[#111111]">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-            <path d="M4 6l8 12L20 6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          <span className="text-sm font-bold tracking-tight">Veloce</span>
-        </div>
-
-        {/* Kinetix */}
-        <div className="flex items-center gap-2 transition hover:text-[#111111]">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-            <rect x="3" y="3" width="8" height="8" rx="1.5" />
-            <rect x="13" y="13" width="8" height="8" rx="1.5" />
-            <circle cx="17" cy="7" r="4" />
-          </svg>
-          <span className="text-sm font-bold tracking-tight">Kinetix</span>
-        </div>
-
-        {/* Lumina */}
+      <div className="mt-6 grid grid-cols-2 items-center justify-items-center gap-6 text-neutral-700 sm:grid-cols-3 md:grid-cols-6">
+        {/* Strawhat Labs */}
         <div className="flex items-center gap-2 transition hover:text-[#111111]">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-            <circle cx="12" cy="12" r="7" />
-            <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+            <ellipse cx="12" cy="14" rx="10" ry="3.5" />
+            <path d="M6 13 C6 7, 18 7, 18 13" />
           </svg>
-          <span className="text-sm font-bold tracking-tight">Lumina</span>
+          <span className="text-sm font-black tracking-tight">Strawhat</span>
         </div>
 
-        {/* Monolith */}
+        {/* RedForce */}
+        <div className="flex items-center gap-2 transition hover:text-[#111111]">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M4 20 L20 4 M4 4 L20 20" strokeLinecap="round" />
+          </svg>
+          <span className="text-sm font-black tracking-tight">RedForce</span>
+        </div>
+
+        {/* SunnyShip */}
         <div className="flex items-center gap-2 transition hover:text-[#111111]">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-            <path d="M4 20V6l5-3v17H4zm7 0V4l4-2v18h-4zm6 0V8l3-1.5V20h-3z" />
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          <span className="text-sm font-bold tracking-tight">Monolith</span>
+          <span className="text-sm font-black tracking-tight">SunnyShip</span>
         </div>
 
-        {/* Prism */}
+        {/* HeartCrew */}
+        <div className="flex items-center gap-2 transition hover:text-[#111111]">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+          </svg>
+          <span className="text-sm font-black tracking-tight">HeartCrew</span>
+        </div>
+
+        {/* GrandLine */}
+        <div className="flex items-center gap-2 transition hover:text-[#111111]">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="M12 3v18M5 10c0 5 3.5 9 7 9s7-4 7-9" strokeLinecap="round" />
+            <circle cx="12" cy="5" r="2" />
+          </svg>
+          <span className="text-sm font-black tracking-tight">GrandLine</span>
+        </div>
+
+        {/* CrossGuild */}
         <div className="flex items-center gap-2 transition hover:text-[#111111]">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
             <polygon points="12 3 21 19 3 19" strokeLinejoin="round" />
           </svg>
-          <span className="text-sm font-bold tracking-tight">Prism</span>
+          <span className="text-sm font-black tracking-tight">CrossGuild</span>
         </div>
       </div>
     </div>

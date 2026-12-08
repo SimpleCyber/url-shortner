@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { BarChart3, Eye, EyeOff, FolderKanban, Link2, QrCode, Smartphone } from 'lucide-react';
 import { BitlyWordmark } from '@/frontend/components/BitlyIllustration';
 import {
-  completeGoogleRedirectSignIn,
   formatFirebaseAuthError,
   resetPasswordWithEmail,
   signInWithEmail,
@@ -116,32 +115,16 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
     return () => unsub();
   }, [router]);
 
-  useEffect(() => {
-    let active = true;
-    completeGoogleRedirectSignIn()
-      .then((user) => {
-        if (active && user) {
-          router.replace('/dashboard');
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setErrorMsg(formatFirebaseAuthError(err));
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
     setGoogleSubmitting(true);
     try {
       await signInWithGoogle();
+      router.replace('/dashboard');
     } catch (err) {
       setErrorMsg(formatFirebaseAuthError(err));
+    } finally {
       setGoogleSubmitting(false);
     }
   };
