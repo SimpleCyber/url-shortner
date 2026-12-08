@@ -49,7 +49,7 @@ d:\Projects\url-shortner\
     ├── frontend/                 # Client UI, hooks, API client (NEVER imports src/backend)
     │   ├── lib/
     │   │   ├── api-client.ts     # Typed fetch wrappers for /api/*
-    │   │   └── firebase-client.ts# Optional public Firebase Web SDK init (NEXT_PUBLIC_*)
+    │   │   └── firebase-client.ts# Optional public Firebase Web SDK init (*)
     │   ├── hooks/
     │   │   └── use-workspace.ts
     │   └── components/           # Responsive Bitly-inspired UI components
@@ -73,11 +73,11 @@ d:\Projects\url-shortner\
 ### Non-Negotiable Boundary Rules
 
 1. **`src/shared/**`**: Must remain pure TypeScript + `zod`. Never import `firebase-admin`, Node `crypto`, `fs`, `react`, or environment secrets here.
-2. **`src/frontend/**` & `'use client'` files**: Must **NEVER** import from `src/backend/**` or read server-only env vars (`FIREBASE_PRIVATE_KEY`, `FIREBASE_CLIENT_EMAIL`, `IP_HASH_SALT`, `WORKSPACE_SESSION_SECRET`). Browser code communicates strictly through `/api/*` HTTP endpoints and `/r/[alias]`.
-3. **`src/app/api/**` & `src/app/r/[alias]/route.ts`**: Thin HTTP adapters only. They validate inputs with `src/shared/validation.ts`, call `src/backend/services/*`, and map domain errors to HTTP status codes. They **MUST** export:
+2. **`src/frontend/**`&`'use client'`files**: Must **NEVER** import from`src/backend/\*_` or read server-only env vars (`FIREBASE_PRIVATE_KEY`, `FIREBASE_CLIENT_EMAIL`, `IP_HASH_SALT`, `WORKSPACE_SESSION_SECRET`). Browser code communicates strictly through `/api/_`HTTP endpoints and`/r/[alias]`.
+3. **`src/app/api/**`&`src/app/r/[alias]/route.ts`**: Thin HTTP adapters only. They validate inputs with `src/shared/validation.ts`, call `src/backend/services/\*`, and map domain errors to HTTP status codes. They **MUST** export:
    ```ts
-   export const runtime = 'nodejs';
-   export const dynamic = 'force-dynamic';
+   export const runtime = "nodejs";
+   export const dynamic = "force-dynamic";
    ```
 4. **`next.config.ts`**: Must keep `serverExternalPackages: ['firebase-admin']` so Next.js does not bundle `firebase-admin` into browser/edge chunks.
 5. **Canonical Route Namespaces**:
@@ -130,6 +130,7 @@ The Firestore data model separates O(1) lookup/uniqueness index documents from w
    - Append-only privacy-safe telemetry stream partitioned by `workspaceId` and `timestamp`.
 
 ### Composite Indexes (`firestore.indexes.json`)
+
 - `links`: `(workspaceId ASC, createdAt DESC)` and `(workspaceId ASC, campaignId ASC, createdAt DESC)`
 - `campaigns`: `(workspaceId ASC, createdAt DESC)`
 - `clickEvents`: `(workspaceId ASC, timestamp ASC)`, `(workspaceId ASC, linkId ASC, timestamp ASC)`, `(workspaceId ASC, campaignId ASC, timestamp ASC)`
@@ -173,7 +174,7 @@ The Firestore data model separates O(1) lookup/uniqueness index documents from w
 
 - **Never commit `.env`, `.env.local`, or any service account JSON.** `.gitignore` blocks `.env*` while keeping `!.env.example`.
 - Copy `.env.example` to `.env.local` for local development against Firebase project `mychatapp-d76ff`:
-  1. Populate `NEXT_PUBLIC_FIREBASE_*` with the public Firebase Web SDK values for `mychatapp-d76ff`.
+  1. Populate `FIREBASE_*` with the public Firebase Web SDK values for `mychatapp-d76ff`.
   2. Download a Firebase Admin SDK service account key from Firebase Console -> Project Settings -> Service Accounts (keep it strictly outside git) and set `FIREBASE_PROJECT_ID=mychatapp-d76ff`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` (preserving `\n` escapes inside quotes).
   3. Generate strong 32+ byte random secrets for `IP_HASH_SALT` and `WORKSPACE_SESSION_SECRET`.
 - For **local offline development without live Firebase credentials**, either:

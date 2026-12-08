@@ -28,7 +28,7 @@ function resolveRequestOrigin(req: NextRequest): string {
   if (origin && origin !== 'null' && !origin.includes('0.0.0.0')) {
     return origin;
   }
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const configured = process.env.APP_URL?.trim();
   if (configured) {
     return configured.replace(/\/+$/, '');
   }

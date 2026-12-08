@@ -22,7 +22,7 @@ function resolveRequestOrigin(req: NextRequest): string | undefined {
     return origin;
   }
 
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const configured = process.env.APP_URL?.trim();
   if (configured) {
     return configured.replace(/\/+$/, '');
   }

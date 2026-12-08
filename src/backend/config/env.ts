@@ -87,12 +87,12 @@ export function getFirebaseAdminEnvConfig(): FirebaseAdminEnvConfig {
   const emulatorHost = getFirestoreEmulatorHost();
   const projectId =
     process.env.FIREBASE_PROJECT_ID?.trim() ||
-    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim() ||
+    process.env.FIREBASE_PROJECT_ID?.trim() ||
     (emulatorHost ? 'demo-url-shortner' : '');
 
   if (!projectId) {
     throw new EnvironmentConfigError(
-      'FIREBASE_PROJECT_ID (or NEXT_PUBLIC_FIREBASE_PROJECT_ID) is required to initialize Firestore Admin.',
+      'FIREBASE_PROJECT_ID (or FIREBASE_PROJECT_ID) is required to initialize Firestore Admin.',
     );
   }
 
@@ -134,5 +134,5 @@ export function getWorkspaceSessionSecret(): string {
 }
 
 export function getPublicAppUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL?.trim() || 'http://localhost:3000';
+  return process.env.APP_URL?.trim() || 'http://localhost:3000';
 }

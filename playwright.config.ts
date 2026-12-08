@@ -43,7 +43,7 @@ export default defineConfig({
       APP_STORAGE_DRIVER: 'memory',
       IP_HASH_SALT: 'test-salt-playwright',
       WORKSPACE_SESSION_SECRET: 'test-secret-playwright',
-      NEXT_PUBLIC_APP_URL: 'http://127.0.0.1:3000',
+      APP_URL: 'http://127.0.0.1:3000',
     },
   },
 });

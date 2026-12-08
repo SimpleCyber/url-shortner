@@ -47,7 +47,7 @@ describe('security and build hygiene scan', () => {
 
     // Must never contain real Firebase API keys or real private key material
     expect(envExample).not.toMatch(/AIza[0-9A-Za-z_-]{35}/);
-    expect(envExample).toContain('NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=000000000000');
+    expect(envExample).toContain('FIREBASE_MESSAGING_SENDER_ID=000000000000');
     expect(envExample).not.toMatch(/-----BEGIN [A-Z ]*PRIVATE KEY-----\\nMII/);
   });
 
