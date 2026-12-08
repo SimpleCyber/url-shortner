@@ -1,17 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BarChart3, Eye, EyeOff, FolderKanban, Link2, QrCode, Smartphone } from 'lucide-react';
 import { BitlyWordmark } from '@/frontend/components/BitlyIllustration';
-import { useWorkspace } from '@/frontend/hooks/use-workspace';
 import {
+  completeGoogleRedirectSignIn,
   formatFirebaseAuthError,
   resetPasswordWithEmail,
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
+  subscribeAuthState,
 } from '@/frontend/lib/firebase-auth';
 
 interface AuthSplitViewProps {
@@ -95,7 +96,6 @@ function BitlyEcosystemIllustration() {
 
 export function AuthSplitView({ mode }: AuthSplitViewProps) {
   const router = useRouter();
-  const { workspace } = useWorkspace();
   const isLogin = mode === 'login';
 
   const [fullName, setFullName] = useState('');
@@ -107,16 +107,41 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    const unsub = subscribeAuthState((user) => {
+      if (user) {
+        router.replace('/dashboard');
+      }
+    });
+    return () => unsub();
+  }, [router]);
+
+  useEffect(() => {
+    let active = true;
+    completeGoogleRedirectSignIn()
+      .then((user) => {
+        if (active && user) {
+          router.replace('/dashboard');
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setErrorMsg(formatFirebaseAuthError(err));
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
     setGoogleSubmitting(true);
     try {
       await signInWithGoogle();
-      router.push(workspace ? '/' : '/workspace');
     } catch (err) {
       setErrorMsg(formatFirebaseAuthError(err));
-    } finally {
       setGoogleSubmitting(false);
     }
   };
@@ -138,7 +163,7 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
       } else {
         await signUpWithEmail(email, password, fullName);
       }
-      router.push(workspace ? '/' : '/workspace');
+      router.replace('/dashboard');
     } catch (err) {
       setErrorMsg(formatFirebaseAuthError(err));
     } finally {
@@ -328,15 +353,6 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
           <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
             By continuing, you agree to our workspace privacy rules and acceptable use guidelines.
           </p>
-
-          <div className="mt-5 border-t border-[#E2E7F0] pt-4">
-            <Link
-              href="/"
-              className="text-xs font-semibold text-[#2A5BD7] hover:underline"
-            >
-              Continue without an account using a Workspace name &rarr;
-            </Link>
-          </div>
         </div>
 
         <div className="text-xs text-slate-400">

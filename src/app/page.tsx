@@ -1,10 +1,5 @@
-import { AppShell } from '@/frontend/components/AppShell';
-import { HomeDashboard } from '@/frontend/components/HomeDashboard';
+import { LandingPage } from '@/frontend/components/LandingPage';
 
 export default function HomePage() {
-  return (
-    <AppShell>
-      <HomeDashboard />
-    </AppShell>
-  );
+  return <LandingPage />;
 }

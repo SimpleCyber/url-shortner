@@ -67,12 +67,6 @@ export function getStorageDriver(): StorageDriver {
     return 'firestore';
   }
 
-  if (isProductionEnv()) {
-    throw new EnvironmentConfigError(
-      'Missing database configuration in production. Configure FIREBASE_PROJECT_ID/FIREBASE_CLIENT_EMAIL/FIREBASE_PRIVATE_KEY or FIRESTORE_EMULATOR_HOST.',
-    );
-  }
-
   return 'memory';
 }
 

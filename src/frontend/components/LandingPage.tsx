@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   BarChart3,
@@ -18,7 +19,7 @@ import {
   CustomerLogosStrip,
   LandingInteractiveDemo,
 } from '@/frontend/components/LandingInteractiveDemo';
-import { WorkspaceGate } from '@/frontend/components/WorkspaceGate';
+import { subscribeAuthState } from '@/frontend/lib/firebase-auth';
 
 function HeroVectorDiagram() {
   return (
@@ -89,21 +90,25 @@ function HeroVectorDiagram() {
 }
 
 export function LandingPage() {
-  const [showWorkspaceModal, setShowWorkspaceModal] = useState(false);
+  const router = useRouter();
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
-  if (showWorkspaceModal) {
+  useEffect(() => {
+    const unsub = subscribeAuthState((user) => {
+      if (user) {
+        router.replace('/dashboard');
+      } else {
+        setCheckingAuth(false);
+      }
+    });
+    return () => unsub();
+  }, [router]);
+
+  if (checkingAuth) {
     return (
-      <div className="relative">
-        <div className="fixed right-6 top-6 z-50">
-          <button
-            type="button"
-            onClick={() => setShowWorkspaceModal(false)}
-            className="rounded-md border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#111111] shadow-xs hover:bg-neutral-50"
-          >
-            &larr; Back to home
-          </button>
-        </div>
-        <WorkspaceGate />
+      <div className="flex min-h-screen w-full items-center justify-center bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="Loading" className="h-10 w-10 animate-pulse object-contain" />
       </div>
     );
   }
@@ -143,13 +148,12 @@ export function LandingPage() {
             >
               Sign up Free
             </Link>
-            <button
-              type="button"
-              onClick={() => setShowWorkspaceModal(true)}
+            <Link
+              href="/signup"
               className="rounded-md bg-[#111111] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#262626]"
             >
-              Open Workspace
-            </button>
+              Get started
+            </Link>
           </div>
         </div>
       </header>
@@ -179,13 +183,12 @@ export function LandingPage() {
                 <span>Get started for free</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <button
-                type="button"
-                onClick={() => setShowWorkspaceModal(true)}
+              <Link
+                href="/login"
                 className="inline-flex items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
               >
-                <span>Open Workspace</span>
-              </button>
+                <span>Log in</span>
+              </Link>
               <a
                 href="#demo"
                 className="inline-flex items-center justify-center px-3 py-2 text-sm font-semibold text-neutral-300 underline decoration-white/30 underline-offset-4 transition hover:text-white"
@@ -336,13 +339,12 @@ export function LandingPage() {
             >
               Sign up Free
             </Link>
-            <button
-              type="button"
-              onClick={() => setShowWorkspaceModal(true)}
+            <Link
+              href="/login"
               className="rounded-md border border-[#D4D4D8] bg-white px-5 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-neutral-50"
             >
-              Enter Workspace
-            </button>
+              Log in
+            </Link>
           </div>
         </div>
       </section>

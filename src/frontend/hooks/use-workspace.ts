@@ -10,7 +10,7 @@ import React, {
 } from 'react';
 import { LOST_WORKSPACE_WARNING } from '@/shared/constants';
 import type { WorkspaceDTO } from '@/shared/types';
-import { apiClient } from '@/frontend/lib/api-client';
+import { apiClient, ApiClientError } from '@/frontend/lib/api-client';
 
 interface WorkspaceContextValue {
   workspace: WorkspaceDTO | null;
@@ -20,6 +20,7 @@ interface WorkspaceContextValue {
   refreshWorkspace: () => Promise<void>;
   createWorkspace: (name: string) => Promise<WorkspaceDTO>;
   enterWorkspace: (name: string) => Promise<WorkspaceDTO>;
+  ensureWorkspace: (uid: string) => Promise<WorkspaceDTO>;
   leaveWorkspace: () => Promise<void>;
 }
 
@@ -80,6 +81,23 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setError(null);
   }, []);
 
+  const ensureWorkspace = useCallback(
+    async (uid: string): Promise<WorkspaceDTO> => {
+      if (workspace) return workspace;
+      const cleanSeed = uid.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'default';
+      const wsName = `ws-${cleanSeed}`;
+      try {
+        return await enterWorkspace(wsName);
+      } catch (err) {
+        if (err instanceof ApiClientError && err.status === 404) {
+          return await createWorkspace(wsName);
+        }
+        throw err;
+      }
+    },
+    [workspace, enterWorkspace, createWorkspace],
+  );
+
   const value = useMemo<WorkspaceContextValue>(
     () => ({
       workspace,
@@ -89,6 +107,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       refreshWorkspace,
       createWorkspace,
       enterWorkspace,
+      ensureWorkspace,
       leaveWorkspace,
     }),
     [
@@ -99,6 +118,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       refreshWorkspace,
       createWorkspace,
       enterWorkspace,
+      ensureWorkspace,
       leaveWorkspace,
     ],
   );

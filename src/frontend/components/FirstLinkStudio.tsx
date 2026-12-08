@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -18,8 +18,8 @@ import { DEFAULT_QR_CONFIG } from '@/shared/constants';
 import { isValidQrTarget } from '@/shared/validation';
 import { apiClient, ApiClientError, formatShortUrl } from '@/frontend/lib/api-client';
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
-import { WorkspaceGate } from '@/frontend/components/WorkspaceGate';
 import { BitlyShortenDiagram, BitlyWordmark } from '@/frontend/components/BitlyIllustration';
+import { subscribeAuthState, type AuthUser } from '@/frontend/lib/firebase-auth';
 
 interface FirstLinkStudioProps {
   onDismiss?: () => void;
@@ -27,7 +27,10 @@ interface FirstLinkStudioProps {
 
 export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
   const router = useRouter();
-  const { workspace, isLoading } = useWorkspace();
+  const { workspace, isLoading, ensureWorkspace } = useWorkspace();
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [provisioning, setProvisioning] = useState(false);
 
   const [tab, setTab] = useState<'link' | 'qr'>('link');
   const [destinationUrl, setDestinationUrl] = useState('');
@@ -41,7 +44,28 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
   const [qrTarget, setQrTarget] = useState('');
   const [qrGenerated, setQrGenerated] = useState<string | null>(null);
 
-  if (isLoading) {
+  useEffect(() => {
+    const unsub = subscribeAuthState((user) => {
+      setAuthUser(user);
+      setAuthLoading(false);
+    });
+    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && !authUser) {
+      router.replace('/login');
+    }
+  }, [authLoading, authUser, router]);
+
+  useEffect(() => {
+    if (!authLoading && authUser && !isLoading && !workspace && !provisioning) {
+      setProvisioning(true);
+      void ensureWorkspace(authUser.uid).finally(() => setProvisioning(false));
+    }
+  }, [authLoading, authUser, isLoading, workspace, provisioning, ensureWorkspace]);
+
+  if (authLoading || isLoading || !authUser || !workspace) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
@@ -50,10 +74,6 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
         </div>
       </div>
     );
-  }
-
-  if (!workspace) {
-    return <WorkspaceGate />;
   }
 
   const canSubmit =
@@ -113,7 +133,7 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
       {/* Left Onboarding Form + Sticky Footer */}
       <div className="flex min-h-screen flex-col justify-between">
         <div className="px-6 pt-6 sm:px-10">
-          <Link href="/" aria-label="Back to dashboard">
+          <Link href="/dashboard" aria-label="Back to dashboard">
             <BitlyWordmark />
           </Link>
         </div>
@@ -291,7 +311,7 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
                     if (onDismiss) {
                       onDismiss();
                     } else {
-                      router.push('/');
+                      router.push('/dashboard');
                     }
                   }}
                   className="inline-flex items-center rounded-md bg-[#2A5BD7] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1E46B3]"
@@ -341,7 +361,7 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
                 if (onDismiss) {
                   onDismiss();
                 } else {
-                  router.push('/');
+                  router.push('/dashboard');
                 }
               }}
               className="rounded-md border border-[#CBD5E1] bg-white px-4 py-2 text-sm font-semibold text-[#0B1736] transition hover:bg-slate-50"

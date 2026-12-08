@@ -21,8 +21,6 @@ import {
   X,
 } from 'lucide-react';
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
-import { LandingPage } from '@/frontend/components/LandingPage';
-import { WorkspaceGate } from '@/frontend/components/WorkspaceGate';
 import {
   signOutAuth,
   subscribeAuthState,
@@ -36,7 +34,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/', label: 'Home', icon: Home },
+  { href: '/dashboard', label: 'Home', icon: Home },
   { href: '/links', label: 'Links', icon: Link2 },
   { href: '/qr', label: 'QR Codes', icon: QrCode },
   { href: '/bio', label: 'Link-in-Bio', icon: Smartphone },
@@ -48,7 +46,7 @@ const NAV_ITEMS: NavItem[] = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { workspace, isLoading, leaveWorkspace } = useWorkspace();
+  const { workspace, isLoading, ensureWorkspace, leaveWorkspace } = useWorkspace();
 
   const [railExpanded, setRailExpanded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -56,13 +54,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [provisioning, setProvisioning] = useState(false);
 
   useEffect(() => {
-    const unsub = subscribeAuthState(setAuthUser);
+    const unsub = subscribeAuthState((user) => {
+      setAuthUser(user);
+      setAuthLoading(false);
+    });
     return () => unsub();
   }, []);
 
-  if (isLoading) {
+  useEffect(() => {
+    if (!authLoading && !authUser) {
+      router.replace('/login');
+    }
+  }, [authLoading, authUser, router]);
+
+  useEffect(() => {
+    if (!authLoading && authUser && !isLoading && !workspace && !provisioning) {
+      setProvisioning(true);
+      void ensureWorkspace(authUser.uid).finally(() => setProvisioning(false));
+    }
+  }, [authLoading, authUser, isLoading, workspace, provisioning, ensureWorkspace]);
+
+  if (authLoading || isLoading || !authUser || !workspace) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-[#FAFAFA]">
         <div className="flex flex-col items-center gap-3">
@@ -72,20 +88,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             alt="Loading"
             className="h-11 w-11 animate-pulse rounded-xl object-contain"
           />
-          <p className="text-sm font-medium text-neutral-600">Loading workspace...</p>
+          <p className="text-sm font-medium text-neutral-600">
+            {!authLoading && !authUser ? 'Redirecting to login...' : 'Loading your workspace...'}
+          </p>
         </div>
       </div>
     );
   }
 
-  if (!workspace) {
-    if (pathname === '/') {
-      return <LandingPage />;
-    }
-    return <WorkspaceGate />;
-  }
-
-  const avatarInitial = workspace.name.trim().charAt(0).toUpperCase() || 'W';
+  const avatarInitial =
+    authUser.displayName?.trim().charAt(0).toUpperCase() ||
+    authUser.email?.trim().charAt(0).toUpperCase() ||
+    workspace.name.trim().charAt(0).toUpperCase() ||
+    'U';
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,7 +115,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const handleLeave = async () => {
     setSwitcherOpen(false);
+    await signOutAuth();
     await leaveWorkspace();
+    router.replace('/login');
   };
 
   return (
@@ -114,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         <div className="relative flex h-14 items-center justify-center px-2.5">
           <Link
-            href="/"
+            href="/dashboard"
             className={`flex items-center gap-2.5 overflow-hidden ${railExpanded ? 'w-full px-1' : ''}`}
             title="Home"
           >
@@ -146,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="px-2.5 pb-2 pt-2">
           <Link
-            href="/"
+            href="/dashboard"
             className={`flex h-9 items-center justify-center gap-2 rounded-md bg-[#111111] font-semibold text-white transition hover:bg-[#262626] ${
               railExpanded ? 'w-full px-3' : 'w-9'
             }`}
@@ -198,7 +215,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <aside className="relative z-10 flex h-full w-64 max-w-[80vw] flex-col bg-white shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
               <Link
-                href="/"
+                href="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-2.5"
               >
@@ -222,7 +239,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="p-3">
               <Link
-                href="/"
+                href="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2A5BD7] px-4 py-2.5 text-sm font-semibold text-white shadow-sm"
               >
@@ -288,7 +305,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <Link href="/" className="flex items-center gap-1.5">
+              <Link href="/dashboard" className="flex items-center gap-1.5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo.png"
