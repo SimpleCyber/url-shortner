@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: check signed-in Firebase token scoped to the target workspaceId
+    function isWorkspaceMember(workspaceId) {
+      return request.auth != null && request.auth.token.workspaceId == workspaceId;
+    }
+
+    // Server-only collections: handled exclusively via trusted Next.js backend (Admin SDK).
+    // Denied to all direct client SDK reads and writes to protect passwordHash, ipHash telemetry,
+    // and atomic uniqueness invariants.
+    match /workspaces/{workspaceId} {
+      allow read, write: if false;
+    }
+
+    match /workspaceNames/{normalizedName} {
+      allow read, write: if false;
+    }
+
+    match /links/{linkId} {
+      allow read, write: if false;
+    }
+
+    match /aliases/{alias} {
+      allow read, write: if false;
+    }
+
+    match /bioSlugs/{slug} {
+      allow read, write: if false;
+    }
+
+    match /clickEvents/{eventId} {
+      allow read, write: if false;
+    }
+
+    // Future-ready workspace-scoped collections when Firebase Custom Auth tokens
+    // carrying `workspaceId` claims are enabled.
+    match /campaigns/{campaignId} {
+      allow read: if isWorkspaceMember(resource.data.workspaceId);
+      allow create: if isWorkspaceMember(request.resource.data.workspaceId);
+      allow update: if isWorkspaceMember(resource.data.workspaceId)
+        && request.resource.data.workspaceId == resource.data.workspaceId;
+      allow delete: if isWorkspaceMember(resource.data.workspaceId);
+    }
+
+    match /bioPages/{bioId} {
+      allow read: if isWorkspaceMember(resource.data.workspaceId);
+      allow create: if isWorkspaceMember(request.resource.data.workspaceId);
+      allow update: if isWorkspaceMember(resource.data.workspaceId)
+        && request.resource.data.workspaceId == resource.data.workspaceId;
+      allow delete: if isWorkspaceMember(resource.data.workspaceId);
+    }
+
+    // Default deny for any unmatched or future collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
