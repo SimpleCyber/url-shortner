@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
-export function ThemeToggle() {
+export function ThemeToggle({ variant = 'icon' }: { variant?: 'icon' | 'menu-item' }) {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -27,6 +27,25 @@ export function ThemeToggle() {
       // Ignore storage errors
     }
   };
+
+  if (variant === 'menu-item') {
+    return (
+      <button
+        type="button"
+        role="menuitem"
+        onClick={toggle}
+        className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 hover:text-[#111111]"
+      >
+        <span className="flex items-center gap-2">
+          {dark ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5" />}
+          <span>{dark ? 'Light mode' : 'Dark mode'}</span>
+        </span>
+        <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-bold text-neutral-500">
+          {dark ? 'Dark' : 'Light'}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button

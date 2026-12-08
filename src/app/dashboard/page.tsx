@@ -1,16 +1,15 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { AppShell } from '@/frontend/components/AppShell';
 import { FirstLinkStudio } from '@/frontend/components/FirstLinkStudio';
 import { HomeDashboard } from '@/frontend/components/HomeDashboard';
+import { PageNotFound404 } from '@/frontend/components/PageNotFound404';
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
 import { apiClient } from '@/frontend/lib/api-client';
 import { subscribeAuthState, type AuthUser } from '@/frontend/lib/firebase-auth';
 
 export default function DashboardPage() {
-  const router = useRouter();
   const { workspace, isLoading, ensureWorkspace } = useWorkspace();
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -25,12 +24,6 @@ export default function DashboardPage() {
     });
     return () => unsub();
   }, []);
-
-  useEffect(() => {
-    if (!authLoading && !authUser) {
-      router.replace('/login');
-    }
-  }, [authLoading, authUser, router]);
 
   useEffect(() => {
     if (!authLoading && authUser && !isLoading && !workspace && !provisioning) {
@@ -74,7 +67,11 @@ export default function DashboardPage() {
     setShowFullPageFirstLink(false);
   };
 
-  if (authLoading || isLoading || !authUser || !workspace || checkingLinks) {
+  if (!authLoading && !authUser) {
+    return <PageNotFound404 backHref="/" />;
+  }
+
+  if (authLoading || isLoading || !workspace || checkingLinks) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-[#FAFAFA]">
         <div className="flex flex-col items-center gap-3">

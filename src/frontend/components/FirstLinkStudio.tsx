@@ -19,6 +19,7 @@ import { isValidQrTarget, normalizeDestinationUrl } from '@/shared/validation';
 import { apiClient, ApiClientError, formatShortUrl } from '@/frontend/lib/api-client';
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
 import { BitlyShortenDiagram, BitlyWordmark } from '@/frontend/components/BitlyIllustration';
+import { PageNotFound404 } from '@/frontend/components/PageNotFound404';
 import { SiteFavicon } from '@/frontend/components/SiteFavicon';
 import { subscribeAuthState, type AuthUser } from '@/frontend/lib/firebase-auth';
 
@@ -54,19 +55,17 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
   }, []);
 
   useEffect(() => {
-    if (!authLoading && !authUser) {
-      router.replace('/login');
-    }
-  }, [authLoading, authUser, router]);
-
-  useEffect(() => {
     if (!authLoading && authUser && !isLoading && !workspace && !provisioning) {
       setProvisioning(true);
       void ensureWorkspace(authUser.uid).finally(() => setProvisioning(false));
     }
   }, [authLoading, authUser, isLoading, workspace, provisioning, ensureWorkspace]);
 
-  if (authLoading || isLoading || !authUser || !workspace) {
+  if (!authLoading && !authUser) {
+    return <PageNotFound404 backHref="/" />;
+  }
+
+  if (authLoading || isLoading || !workspace) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
