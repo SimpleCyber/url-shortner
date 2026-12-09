@@ -7,7 +7,6 @@ import {
   getDocs,
   getFirestore,
   increment,
-  orderBy,
   query,
   runTransaction,
   setDoc,
@@ -211,13 +210,11 @@ export class FirestoreClientRepository implements StorageRepository {
   }
 
   async listLinks(workspaceId: string, filter?: ListLinksFilter): Promise<StoredLink[]> {
-    const q = query(
-      collection(this.db, 'links'),
-      where('workspaceId', '==', workspaceId),
-      orderBy('createdAt', 'desc'),
-    );
+    const q = query(collection(this.db, 'links'), where('workspaceId', '==', workspaceId));
     const snap = await getDocs(q);
-    let results = snap.docs.map((d) => d.data() as StoredLink);
+    let results = snap.docs
+      .map((d) => d.data() as StoredLink)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
     if (filter?.campaignId) {
       results = results.filter((item) => item.campaignId === filter.campaignId);
@@ -372,13 +369,11 @@ export class FirestoreClientRepository implements StorageRepository {
   }
 
   async listCampaigns(workspaceId: string): Promise<StoredCampaign[]> {
-    const q = query(
-      collection(this.db, 'campaigns'),
-      where('workspaceId', '==', workspaceId),
-      orderBy('createdAt', 'desc'),
-    );
+    const q = query(collection(this.db, 'campaigns'), where('workspaceId', '==', workspaceId));
     const snap = await getDocs(q);
-    return snap.docs.map((d) => d.data() as StoredCampaign);
+    return snap.docs
+      .map((d) => d.data() as StoredCampaign)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
   async updateCampaign(
@@ -425,17 +420,14 @@ export class FirestoreClientRepository implements StorageRepository {
     }
 
     const linksSnap = await getDocs(
-      query(
-        collection(this.db, 'links'),
-        where('workspaceId', '==', workspaceId),
-        where('campaignId', '==', campaignId),
-      ),
+      query(collection(this.db, 'links'), where('workspaceId', '==', workspaceId)),
     );
     const nowIso = new Date().toISOString();
     const batch = writeBatch(this.db);
     batch.delete(ref);
     for (const linkDoc of linksSnap.docs) {
       const data = linkDoc.data() as StoredLink;
+      if (data.campaignId !== campaignId) continue;
       delete data.campaignId;
       batch.set(linkDoc.ref, stripUndefined({ ...data, updatedAt: nowIso }));
     }
@@ -565,12 +557,12 @@ export class FirestoreClientRepository implements StorageRepository {
     const q = query(
       collection(this.db, 'clickEvents'),
       where('workspaceId', '==', input.workspaceId),
-      where('timestamp', '>=', input.startIso),
-      where('timestamp', '<=', input.endIso),
-      orderBy('timestamp', 'asc'),
     );
     const snap = await getDocs(q);
-    let events = snap.docs.map((d) => d.data() as ClickEventRecord);
+    let events = snap.docs
+      .map((d) => d.data() as ClickEventRecord)
+      .filter((e) => e.timestamp >= input.startIso && e.timestamp <= input.endIso)
+      .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
     if (input.linkId) events = events.filter((e) => e.linkId === input.linkId);
     if (input.campaignId) events = events.filter((e) => e.campaignId === input.campaignId);
     return events;
