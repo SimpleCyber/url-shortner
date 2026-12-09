@@ -1,4 +1,5 @@
 import type {
+  BioAvatarType,
   BioLinkItem,
   BioTheme,
   ClickEventRecord,
@@ -71,6 +72,8 @@ export interface StoredBioPage {
   bio: string;
   theme: BioTheme;
   accentColor: string;
+  avatarType?: BioAvatarType;
+  avatarValue?: string;
   items: BioLinkItem[];
   viewCount: number;
   createdAt: string;
@@ -146,12 +149,16 @@ export interface UpsertBioPageRecordItem {
 
 export interface UpsertBioPageRecordInput {
   bioId: string;
+  targetBioId?: string;
+  createNew?: boolean;
   workspaceId: string;
   slug: string;
   title: string;
   bio: string;
   theme: BioTheme;
   accentColor: string;
+  avatarType?: BioAvatarType;
+  avatarValue?: string;
   items: UpsertBioPageRecordItem[];
   nowIso: string;
 }
@@ -204,8 +211,10 @@ export interface StorageRepository {
 
   // Bio Pages
   getBioPageByWorkspaceId(workspaceId: string): Promise<StoredBioPage | null>;
+  listBioPagesByWorkspaceId(workspaceId: string): Promise<StoredBioPage[]>;
   getBioPageBySlug(slug: string): Promise<StoredBioPage | null>;
   upsertBioPage(input: UpsertBioPageRecordInput): Promise<StoredBioPage>;
+  deleteBioPage(workspaceId: string, bioId: string): Promise<void>;
   incrementBioView(bioId: string): Promise<StoredBioPage | null>;
   incrementBioItemClick(
     bioId: string,

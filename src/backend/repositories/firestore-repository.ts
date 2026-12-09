@@ -537,13 +537,18 @@ export class FirestoreAdminRepository implements StorageRepository {
     });
   }
 
-  async getBioPageByWorkspaceId(workspaceId: string): Promise<StoredBioPage | null> {
+  async listBioPagesByWorkspaceId(workspaceId: string): Promise<StoredBioPage[]> {
     const snap = await this.bioPagesCol()
       .where('workspaceId', '==', workspaceId)
-      .limit(1)
       .get();
-    if (snap.empty) return null;
-    return snap.docs[0].data() as StoredBioPage;
+    return snap.docs
+      .map((d) => d.data() as StoredBioPage)
+      .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  }
+
+  async getBioPageByWorkspaceId(workspaceId: string): Promise<StoredBioPage | null> {
+    const list = await this.listBioPagesByWorkspaceId(workspaceId);
+    return list[0] ?? null;
   }
 
   async getBioPageBySlug(slug: string): Promise<StoredBioPage | null> {
@@ -562,17 +567,38 @@ export class FirestoreAdminRepository implements StorageRepository {
     );
 
     return this.db.runTransaction(async (tx) => {
-      const existingQuery = await tx.get(
-        this.bioPagesCol().where('workspaceId', '==', input.workspaceId).limit(1),
-      );
+      const existingQuery = input.targetBioId
+        ? null
+        : input.createNew
+          ? null
+          : await tx.get(
+              this.bioPagesCol().where('workspaceId', '==', input.workspaceId).limit(1),
+            );
+      const targetDocSnap = input.targetBioId
+        ? await tx.get(this.bioPagesCol().doc(input.targetBioId))
+        : null;
       const slugSnap = await tx.get(newSlugRef);
       const linkSnaps = await Promise.all(
         uniqueLinkIds.map((id) => tx.get(this.linksCol().doc(id))),
       );
 
+      let existing: StoredBioPage | null = null;
+      if (targetDocSnap?.exists) {
+        const candidate = targetDocSnap.data() as StoredBioPage;
+        if (candidate.workspaceId !== input.workspaceId) {
+          throw new ForbiddenError('Bio page does not belong to the active workspace.');
+        }
+        existing = candidate;
+      } else if (existingQuery && !existingQuery.empty) {
+        existing = existingQuery.docs[0].data() as StoredBioPage;
+      }
+
       if (slugSnap.exists) {
         const slugData = slugSnap.data() as StoredBioSlug;
-        if (slugData.workspaceId !== input.workspaceId) {
+        if (
+          slugData.workspaceId !== input.workspaceId ||
+          (existing ? slugData.bioId !== existing.id : true)
+        ) {
           throw new ConflictError(`The bio slug "${input.slug}" is already taken.`);
         }
       }
@@ -589,10 +615,6 @@ export class FirestoreAdminRepository implements StorageRepository {
           throw new ForbiddenError('Cannot attach a short link from another workspace.');
         }
       }
-
-      const existing = existingQuery.empty
-        ? null
-        : (existingQuery.docs[0].data() as StoredBioPage);
 
       const existingClicksById = new Map<string, number>();
       if (existing) {
@@ -627,6 +649,8 @@ export class FirestoreAdminRepository implements StorageRepository {
         bio: input.bio,
         theme: input.theme,
         accentColor: input.accentColor,
+        avatarType: input.avatarType,
+        avatarValue: input.avatarValue,
         items,
         viewCount: existing ? existing.viewCount : 0,
         createdAt: existing ? existing.createdAt : input.nowIso,
@@ -649,6 +673,22 @@ export class FirestoreAdminRepository implements StorageRepository {
       tx.set(bioRef, stored);
 
       return stored;
+    });
+  }
+
+  async deleteBioPage(workspaceId: string, bioId: string): Promise<void> {
+    await this.db.runTransaction(async (tx) => {
+      const bioRef = this.bioPagesCol().doc(bioId);
+      const snap = await tx.get(bioRef);
+      if (!snap.exists) {
+        throw new NotFoundError('Bio page not found.');
+      }
+      const existing = snap.data() as StoredBioPage;
+      if (existing.workspaceId !== workspaceId) {
+        throw new ForbiddenError('Bio page does not belong to the active workspace.');
+      }
+      tx.delete(bioRef);
+      tx.delete(this.bioSlugsCol().doc(existing.slug));
     });
   }
 

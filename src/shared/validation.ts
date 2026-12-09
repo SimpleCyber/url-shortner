@@ -403,6 +403,8 @@ export const bioLinkItemInputSchema = z.object({
 });
 
 export const upsertBioPageSchema = z.object({
+  id: z.string().trim().min(1).max(120).optional(),
+  createNew: z.boolean().optional(),
   slug: bioSlugSchema,
   title: z
     .string()
@@ -420,6 +422,8 @@ export const upsertBioPageSchema = z.object({
     .trim()
     .regex(HEX_COLOR_REGEX, 'Accent color must be a #RRGGBB hex value')
     .default('#2A5BD7'),
+  avatarType: z.enum(['initial', 'favicon', 'preset', 'upload']).optional(),
+  avatarValue: z.string().trim().max(500).optional(),
   items: z
     .array(bioLinkItemInputSchema)
     .max(BIO_ITEMS_MAX_COUNT, `Maximum ${BIO_ITEMS_MAX_COUNT} bio links allowed`)

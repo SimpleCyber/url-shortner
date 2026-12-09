@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   BarChart3,
   Calendar,
   Check,
+  ChevronDown,
   Copy,
   Download,
   Edit3,
   ExternalLink,
+  FolderKanban,
   Layers,
   Link2,
   Lock,
@@ -46,12 +48,39 @@ export function LinksManager() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+  const [campaignMenuOpen, setCampaignMenuOpen] = useState(false);
+  const campaignDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!campaignMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        campaignDropdownRef.current &&
+        !campaignDropdownRef.current.contains(e.target as Node)
+      ) {
+        setCampaignMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCampaignMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [campaignMenuOpen]);
 
   // Modals
   const [bulkOpen, setBulkOpen] = useState(false);
   const [qrLink, setQrLink] = useState<LinkDTO | null>(null);
   const [editingLink, setEditingLink] = useState<LinkDTO | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
+  const [deletingLink, setDeletingLink] = useState<LinkDTO | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   // Create form state
   const [newDestUrl, setNewDestUrl] = useState('');
@@ -106,10 +135,18 @@ export function LinksManager() {
 
   const campaignMap = new Map(campaigns.map((c) => [c.id, c.name]));
 
+  const showToast = useCallback((message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
+    window.setTimeout(() => {
+      setToast((current) => (current?.message === message ? null : current));
+    }, 2600);
+  }, []);
+
   const handleCopy = async (link: LinkDTO) => {
     try {
       await navigator.clipboard.writeText(formatShortUrl(link.shortPath));
       setCopiedId(link.id);
+      showToast(`Copied /r/${link.alias}`);
       window.setTimeout(() => setCopiedId(null), 2000);
     } catch {
       // Ignore clipboard failure
@@ -117,20 +154,51 @@ export function LinksManager() {
   };
 
   const handleToggleActive = async (link: LinkDTO) => {
+    const nextActive = !link.isActive;
+    setTogglingId(link.id);
+    setErrorMsg(null);
+    // Optimistically reflect pause/resume immediately in UI
+    setLinks((prev) =>
+      prev.map((item) => (item.id === link.id ? { ...item, isActive: nextActive } : item)),
+    );
     try {
-      const res = await apiClient.updateLink(link.id, { isActive: !link.isActive });
-      setLinks((prev) => prev.map((item) => (item.id === link.id ? res.link : item)));
+      const res = await apiClient.updateLink(link.id, { isActive: nextActive });
+      setLinks((prev) =>
+        prev.map((item) =>
+          item.id === link.id ? { ...res.link, isActive: res.link.isActive } : item,
+        ),
+      );
+      showToast(
+        nextActive ? `Resumed /r/${link.alias}` : `Paused /r/${link.alias}`,
+      );
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to update link status.');
+      // Revert optimistic update on failure
+      setLinks((prev) =>
+        prev.map((item) => (item.id === link.id ? { ...item, isActive: link.isActive } : item)),
+      );
+      const msg = err instanceof Error ? err.message : 'Failed to update link status.';
+      setErrorMsg(msg);
+      showToast(msg, 'error');
+    } finally {
+      setTogglingId(null);
     }
   };
 
-  const handleDelete = async (link: LinkDTO) => {
+  const handleDeleteConfirm = async () => {
+    if (!deletingLink) return;
+    const deletedAlias = deletingLink.alias;
+    setDeleteBusy(true);
     try {
-      await apiClient.deleteLink(link.id);
-      setLinks((prev) => prev.filter((item) => item.id !== link.id));
+      await apiClient.deleteLink(deletingLink.id);
+      setLinks((prev) => prev.filter((item) => item.id !== deletingLink.id));
+      setDeletingLink(null);
+      showToast(`Deleted /r/${deletedAlias}`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to delete link.');
+      const msg = err instanceof Error ? err.message : 'Failed to delete link.';
+      setErrorMsg(msg);
+      showToast(msg, 'error');
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -263,19 +331,94 @@ export function LinksManager() {
             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#2A5BD7] focus:bg-white focus:outline-none"
           />
         </div>
-        <select
-          value={campaignFilter}
-          onChange={(e) => setCampaignFilter(e.target.value)}
-          aria-label="Filter by campaign"
-          className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:border-[#2A5BD7] focus:bg-white focus:outline-none sm:w-56"
-        >
-          <option value="">All campaigns</option>
-          {campaigns.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+        <div ref={campaignDropdownRef} className="relative sm:w-60">
+          <button
+            type="button"
+            onClick={() => setCampaignMenuOpen((prev) => !prev)}
+            aria-haspopup="listbox"
+            aria-expanded={campaignMenuOpen}
+            aria-label="Filter by campaign"
+            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-sm font-medium transition ${
+              campaignMenuOpen
+                ? 'border-[#2A5BD7] bg-white text-[#0B1736] ring-2 ring-[#2A5BD7]/15'
+                : 'border-slate-200 bg-slate-50 text-slate-800 hover:border-slate-300 hover:bg-white'
+            }`}
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <FolderKanban className="h-4 w-4 shrink-0 text-[#2A5BD7]" />
+              <span className="truncate">
+                {campaignFilter
+                  ? (campaignMap.get(campaignFilter) ?? 'Selected campaign')
+                  : 'All campaigns'}
+              </span>
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-150 ${
+                campaignMenuOpen ? 'rotate-180 text-[#2A5BD7]' : ''
+              }`}
+            />
+          </button>
+
+          {campaignMenuOpen && (
+            <div
+              role="listbox"
+              aria-label="Campaign filter options"
+              className="absolute right-0 z-30 mt-2 max-h-64 w-full min-w-[220px] overflow-y-auto rounded-xl border border-[#E2E7F0] bg-white p-1.5 shadow-lg"
+            >
+              <button
+                type="button"
+                role="option"
+                aria-selected={campaignFilter === ''}
+                onClick={() => {
+                  setCampaignFilter('');
+                  setCampaignMenuOpen(false);
+                }}
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
+                  campaignFilter === ''
+                    ? 'bg-[#EEF4FF] text-[#2A5BD7]'
+                    : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span>All campaigns</span>
+                {campaignFilter === '' && <Check className="h-3.5 w-3.5 text-[#2A5BD7]" />}
+              </button>
+
+              {campaigns.length > 0 && (
+                <div className="my-1 h-px bg-slate-100" />
+              )}
+
+              {campaigns.map((c) => {
+                const selected = campaignFilter === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => {
+                      setCampaignFilter(c.id);
+                      setCampaignMenuOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                      selected
+                        ? 'bg-[#EEF4FF] font-semibold text-[#2A5BD7]'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <span className="truncate">{c.name}</span>
+                    {selected && <Check className="h-3.5 w-3.5 shrink-0 text-[#2A5BD7]" />}
+                  </button>
+                );
+              })}
+
+              {campaigns.length === 0 && (
+                <p className="px-3 py-2 text-[11px] text-slate-400">
+                  No campaigns created yet
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {errorMsg && (
@@ -317,7 +460,7 @@ export function LinksManager() {
                         {link.title || link.alias}
                       </h3>
                       {!link.isActive && (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                           Paused
                         </span>
                       )}
@@ -402,18 +545,23 @@ export function LinksManager() {
                     </button>
                     <button
                       type="button"
+                      disabled={togglingId === link.id}
                       onClick={() => handleToggleActive(link)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition disabled:opacity-60 ${
+                        link.isActive
+                          ? 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                          : 'border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100/70'
+                      }`}
                     >
                       {link.isActive ? (
                         <>
                           <PauseCircle className="h-3.5 w-3.5" />
-                          Pause
+                          {togglingId === link.id ? 'Pausing...' : 'Pause'}
                         </>
                       ) : (
                         <>
                           <PlayCircle className="h-3.5 w-3.5 text-emerald-600" />
-                          Enable
+                          {togglingId === link.id ? 'Resuming...' : 'Resume'}
                         </>
                       )}
                     </button>
@@ -427,7 +575,7 @@ export function LinksManager() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(link)}
+                      onClick={() => setDeletingLink(link)}
                       aria-label={`Delete ${link.alias}`}
                       className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
                     >
@@ -441,10 +589,11 @@ export function LinksManager() {
         </div>
       )}
 
-      {/* Create Link Modal */}
+      {/* Create Link Modal / Mobile Drawer */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-h-[90vh] sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">Create Short Link</h2>
               <button
@@ -570,10 +719,11 @@ export function LinksManager() {
         </div>
       )}
 
-      {/* Edit Link Modal */}
+      {/* Edit Link Modal / Mobile Drawer */}
       {editingLink && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-h-[90vh] sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">
                 Edit Link ({editingLink.alias})
@@ -701,10 +851,11 @@ export function LinksManager() {
         </div>
       )}
 
-      {/* QR Preview Modal */}
+      {/* QR Preview Modal / Mobile Drawer */}
       {qrLink && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4">
+          <div className="w-full max-w-sm rounded-t-2xl border border-slate-200 bg-white p-5 text-center shadow-xl sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">QR Code: /r/{qrLink.alias}</h2>
               <button
@@ -753,12 +904,102 @@ export function LinksManager() {
         </div>
       )}
 
+      {/* Delete Confirmation Modal / Mobile Drawer */}
+      {deletingLink && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-link-title"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4"
+        >
+          <div className="w-full max-w-md rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                  <Trash2 className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 id="delete-link-title" className="text-base font-bold text-slate-900">
+                    Delete short link?
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    This action cannot be undone.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeletingLink(null)}
+                disabled={deleteBusy}
+                aria-label="Close delete confirmation"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-50"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <p className="font-mono text-xs font-bold text-[#0B1736]">
+                /r/{deletingLink.alias}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-slate-500">
+                {deletingLink.destinationUrl}
+              </p>
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-slate-600">
+              Visitors opening <span className="font-mono font-semibold">/r/{deletingLink.alias}</span> will no longer be redirected.
+            </p>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeletingLink(null)}
+                disabled={deleteBusy}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={deleteBusy}
+                className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              >
+                {deleteBusy ? 'Deleting...' : 'Delete link'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <BulkCreateModal
         isOpen={bulkOpen}
         onClose={() => setBulkOpen(false)}
         campaigns={campaigns}
         onCreated={() => void loadData()}
       />
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg transition-all ${
+            toast.tone === 'error'
+              ? 'bg-rose-600 text-white'
+              : 'bg-[#0B1736] text-white'
+          }`}
+        >
+          <span
+            className={`h-2 w-2 rounded-full ${
+              toast.tone === 'error' ? 'bg-rose-200' : 'bg-emerald-400'
+            }`}
+          />
+          <span>{toast.message}</span>
+        </div>
+      )}
     </div>
   );
 }

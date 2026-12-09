@@ -434,11 +434,17 @@ export class FirestoreClientRepository implements StorageRepository {
     await batch.commit();
   }
 
-  async getBioPageByWorkspaceId(workspaceId: string): Promise<StoredBioPage | null> {
+  async listBioPagesByWorkspaceId(workspaceId: string): Promise<StoredBioPage[]> {
     const q = query(collection(this.db, 'bioPages'), where('workspaceId', '==', workspaceId));
     const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return snap.docs[0].data() as StoredBioPage;
+    return snap.docs
+      .map((d) => d.data() as StoredBioPage)
+      .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  }
+
+  async getBioPageByWorkspaceId(workspaceId: string): Promise<StoredBioPage | null> {
+    const list = await this.listBioPagesByWorkspaceId(workspaceId);
+    return list[0] ?? null;
   }
 
   async getBioPageBySlug(slug: string): Promise<StoredBioPage | null> {
@@ -450,13 +456,25 @@ export class FirestoreClientRepository implements StorageRepository {
   }
 
   async upsertBioPage(input: UpsertBioPageRecordInput): Promise<StoredBioPage> {
+    const existingByWorkspace =
+      !input.targetBioId && !input.createNew
+        ? await this.getBioPageByWorkspaceId(input.workspaceId)
+        : null;
+    const bioId = input.targetBioId ?? existingByWorkspace?.id ?? input.bioId;
     let saved!: StoredBioPage;
+
     await runTransaction(this.db, async (tx) => {
       const slugRef = doc(this.db, 'bioSlugs', input.slug);
       const slugSnap = await tx.get(slugRef);
-      const bioRef = doc(this.db, 'bioPages', input.bioId);
+      const bioRef = doc(this.db, 'bioPages', bioId);
       const existingSnap = await tx.get(bioRef);
-      const existingBio = existingSnap.exists() ? (existingSnap.data() as StoredBioPage) : null;
+      const existingBio = existingSnap.exists()
+        ? (existingSnap.data() as StoredBioPage)
+        : existingByWorkspace;
+
+      if (existingBio && existingBio.workspaceId !== input.workspaceId) {
+        throw new ForbiddenError('Bio page does not belong to the active workspace.');
+      }
 
       if (slugSnap.exists()) {
         const slugOwner = slugSnap.data() as StoredBioSlug;
@@ -488,13 +506,15 @@ export class FirestoreClientRepository implements StorageRepository {
       });
 
       saved = stripUndefined({
-        id: input.bioId,
+        id: bioId,
         workspaceId: input.workspaceId,
         slug: input.slug,
         title: input.title,
         bio: input.bio,
         theme: input.theme,
         accentColor: input.accentColor,
+        avatarType: input.avatarType,
+        avatarValue: input.avatarValue,
         items: nextItems,
         viewCount: existingBio?.viewCount ?? 0,
         createdAt: existingBio?.createdAt ?? input.nowIso,
@@ -503,13 +523,29 @@ export class FirestoreClientRepository implements StorageRepository {
 
       tx.set(slugRef, {
         slug: input.slug,
-        bioId: input.bioId,
+        bioId,
         workspaceId: input.workspaceId,
         createdAt: input.nowIso,
       });
       tx.set(bioRef, saved);
     });
     return saved;
+  }
+
+  async deleteBioPage(workspaceId: string, bioId: string): Promise<void> {
+    const bioRef = doc(this.db, 'bioPages', bioId);
+    await runTransaction(this.db, async (tx) => {
+      const snap = await tx.get(bioRef);
+      if (!snap.exists()) {
+        throw new NotFoundError('Bio page not found.');
+      }
+      const existing = snap.data() as StoredBioPage;
+      if (existing.workspaceId !== workspaceId) {
+        throw new ForbiddenError('Bio page does not belong to the active workspace.');
+      }
+      tx.delete(bioRef);
+      tx.delete(doc(this.db, 'bioSlugs', existing.slug));
+    });
   }
 
   async incrementBioView(bioId: string): Promise<StoredBioPage | null> {

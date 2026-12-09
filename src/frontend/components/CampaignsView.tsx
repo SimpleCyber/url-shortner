@@ -259,10 +259,11 @@ export function CampaignsView() {
         </div>
       )}
 
-      {/* Create / Edit Campaign Modal */}
+      {/* Create / Edit Campaign Modal / Mobile Drawer */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4">
+          <div className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 shadow-xl sm:max-h-[90vh] sm:rounded-2xl sm:p-6">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">
                 {editing ? 'Edit Campaign' : 'Create Campaign'}
@@ -287,7 +288,7 @@ export function CampaignsView() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Spring Product Launch"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#2A5BD7] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#2A5BD7] focus:outline-none"
                 />
               </div>
 
@@ -300,7 +301,7 @@ export function CampaignsView() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Multi-channel launch links"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#2A5BD7] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-[#2A5BD7] focus:outline-none"
                 />
               </div>
 

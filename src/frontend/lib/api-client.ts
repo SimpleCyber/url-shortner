@@ -200,10 +200,16 @@ export const apiClient = {
   },
 
   // Bio Pages
-  getWorkspaceBio(): Promise<{ bioPage: BioPageDTO | null }> {
-    return requestJson<{ bioPage: BioPageDTO | null }>('/api/bio', {
+  getWorkspaceBio(): Promise<{ bioPage: BioPageDTO | null; bioPages?: BioPageDTO[] }> {
+    return requestJson<{ bioPage: BioPageDTO | null; bioPages?: BioPageDTO[] }>('/api/bio', {
       method: 'GET',
       cache: 'no-store',
+    });
+  },
+
+  deleteWorkspaceBio(bioId: string): Promise<{ ok: boolean }> {
+    return requestJson<{ ok: boolean }>(`/api/bio?bioId=${encodeURIComponent(bioId)}`, {
+      method: 'DELETE',
     });
   },
 
@@ -212,6 +218,21 @@ export const apiClient = {
       method: 'PUT',
       body: JSON.stringify(input),
     });
+  },
+
+  async uploadAvatar(file: File): Promise<{ url: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch('/api/upload/avatar', {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+    const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; code?: string };
+    if (!res.ok || !data.url) {
+      throw new ApiClientError(data.error || 'Failed to upload avatar.', res.status, data.code);
+    }
+    return { url: data.url };
   },
 
   getPublicBio(slug: string): Promise<{ bioPage: PublicBioPageDTO }> {

@@ -1,6 +1,7 @@
 export type AnalyticsWindow = '1d' | '7d' | '30d';
 export type DeviceCategory = 'desktop' | 'mobile' | 'tablet' | 'bot' | 'unknown';
 export type BioTheme = 'light' | 'ocean' | 'sunset' | 'slate';
+export type BioAvatarType = 'initial' | 'favicon' | 'preset' | 'upload';
 
 export interface UtmParams {
   source?: string;
@@ -89,6 +90,8 @@ export interface BioPageDTO {
   bio: string;
   theme: BioTheme;
   accentColor: string;
+  avatarType?: BioAvatarType;
+  avatarValue?: string;
   items: BioLinkItem[];
   viewCount: number;
   createdAt: string;
@@ -102,6 +105,8 @@ export interface PublicBioPageDTO {
   bio: string;
   theme: BioTheme;
   accentColor: string;
+  avatarType?: BioAvatarType;
+  avatarValue?: string;
   items: BioLinkItem[];
   viewCount: number;
   createdAt: string;
@@ -227,11 +232,15 @@ export interface BioLinkItemInput {
 }
 
 export interface UpsertBioPageInput {
+  id?: string;
+  createNew?: boolean;
   slug: string;
   title: string;
   bio?: string;
   theme: BioTheme;
   accentColor: string;
+  avatarType?: BioAvatarType;
+  avatarValue?: string;
   items: BioLinkItemInput[];
 }
 

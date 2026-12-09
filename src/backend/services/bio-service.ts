@@ -26,6 +26,8 @@ export function toBioPageDTO(stored: StoredBioPage): BioPageDTO {
     bio: stored.bio,
     theme: stored.theme,
     accentColor: stored.accentColor,
+    ...(stored.avatarType !== undefined ? { avatarType: stored.avatarType } : {}),
+    ...(stored.avatarValue !== undefined ? { avatarValue: stored.avatarValue } : {}),
     items: stored.items,
     viewCount: stored.viewCount,
     createdAt: stored.createdAt,
@@ -41,6 +43,8 @@ export function toPublicBioPageDTO(stored: StoredBioPage): PublicBioPageDTO {
     bio: stored.bio,
     theme: stored.theme,
     accentColor: stored.accentColor,
+    ...(stored.avatarType !== undefined ? { avatarType: stored.avatarType } : {}),
+    ...(stored.avatarValue !== undefined ? { avatarValue: stored.avatarValue } : {}),
     items: stored.items,
     viewCount: stored.viewCount,
     createdAt: stored.createdAt,
@@ -54,6 +58,22 @@ export async function getWorkspaceBioPage(
   const repo = getRepository();
   const stored = await repo.getBioPageByWorkspaceId(workspaceId);
   return stored ? toBioPageDTO(stored) : null;
+}
+
+export async function listWorkspaceBioPages(
+  workspaceId: string,
+): Promise<BioPageDTO[]> {
+  const repo = getRepository();
+  const list = await repo.listBioPagesByWorkspaceId(workspaceId);
+  return list.map(toBioPageDTO);
+}
+
+export async function deleteWorkspaceBioPage(
+  workspaceId: string,
+  bioId: string,
+): Promise<void> {
+  const repo = getRepository();
+  await repo.deleteBioPage(workspaceId, bioId);
 }
 
 export async function upsertWorkspaceBioPage(
@@ -73,13 +93,17 @@ export async function upsertWorkspaceBioPage(
   const nowIso = new Date().toISOString();
 
   const stored = await repo.upsertBioPage({
-    bioId: randomUUID(),
+    bioId: data.id || randomUUID(),
+    ...(data.id ? { targetBioId: data.id } : {}),
+    ...(data.createNew ? { createNew: true } : {}),
     workspaceId,
     slug: data.slug,
     title: data.title,
     bio: data.bio,
     theme: data.theme,
     accentColor: data.accentColor,
+    avatarType: data.avatarType,
+    avatarValue: data.avatarValue,
     items: data.items,
     nowIso,
   });

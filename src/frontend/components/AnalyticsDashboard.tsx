@@ -1,10 +1,12 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
+  Check,
+  ChevronDown,
   Globe,
   Layers,
   MonitorSmartphone,
@@ -116,6 +118,10 @@ export function AnalyticsDashboard() {
   const [windowRange, setWindowRange] = useState<AnalyticsWindow>('7d');
   const [linkId, setLinkId] = useState(initialLinkId);
   const [campaignId, setCampaignId] = useState(initialCampaignId);
+  const [windowMenuOpen, setWindowMenuOpen] = useState(false);
+  const [campaignMenuOpen, setCampaignMenuOpen] = useState(false);
+  const windowMenuRef = useRef<HTMLDivElement | null>(null);
+  const campaignMenuRef = useRef<HTMLDivElement | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
   const [links, setLinks] = useState<LinkDTO[]>([]);
@@ -129,6 +135,35 @@ export function AnalyticsDashboard() {
     const unsub = subscribeAuthState(setAuthUser);
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (!windowMenuOpen && !campaignMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (windowMenuOpen && windowMenuRef.current && !windowMenuRef.current.contains(target)) {
+        setWindowMenuOpen(false);
+      }
+      if (
+        campaignMenuOpen &&
+        campaignMenuRef.current &&
+        !campaignMenuRef.current.contains(target)
+      ) {
+        setCampaignMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setWindowMenuOpen(false);
+        setCampaignMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [windowMenuOpen, campaignMenuOpen]);
 
   useEffect(() => {
     if (!workspace) return;
@@ -227,33 +262,140 @@ export function AnalyticsDashboard() {
             </span>{' '}
             {displayedClicks === 1 ? 'click' : 'clicks'} in the
           </span>
-          <select
-            aria-label="Analytics time range"
-            value={windowRange}
-            onChange={(e) => setWindowRange(e.target.value as AnalyticsWindow)}
-            className="rounded-md border border-[#E2E7F0] bg-white px-2.5 py-1 text-sm font-semibold text-[#111111] focus:border-[#111111] focus:outline-none"
-          >
-            <option value="1d">last 24 hours</option>
-            <option value="7d">last 7 days</option>
-            <option value="30d">last 30 days</option>
-          </select>
+          <div ref={windowMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setWindowMenuOpen((prev) => !prev)}
+              aria-haspopup="listbox"
+              aria-expanded={windowMenuOpen}
+              aria-label="Analytics time range"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#E2E7F0] bg-white px-3 py-1 text-sm font-semibold text-[#111111] shadow-2xs transition hover:border-slate-300 focus:border-[#2A5BD7] focus:outline-none"
+            >
+              <span>{windowPhrase}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${
+                  windowMenuOpen ? 'rotate-180 text-[#2A5BD7]' : ''
+                }`}
+              />
+            </button>
+
+            {windowMenuOpen && (
+              <div
+                role="listbox"
+                aria-label="Analytics time range options"
+                className="absolute left-0 z-30 mt-1.5 w-44 rounded-xl border border-[#E2E7F0] bg-white p-1.5 shadow-lg"
+              >
+                {(
+                  [
+                    { value: '1d', label: 'last 24 hours' },
+                    { value: '7d', label: 'last 7 days' },
+                    { value: '30d', label: 'last 30 days' },
+                  ] as const
+                ).map((opt) => {
+                  const selected = windowRange === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() => {
+                        setWindowRange(opt.value);
+                        setWindowMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs font-semibold transition ${
+                        selected
+                          ? 'bg-[#EEF4FF] text-[#2A5BD7] dark:bg-slate-800 dark:text-[#8CB4FF]'
+                          : 'text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {selected && <Check className="h-3.5 w-3.5 text-[#2A5BD7] dark:text-[#8CB4FF]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
           {campaigns.length > 0 && (
-            <select
-              aria-label="Filter by campaign"
-              value={campaignId}
-              onChange={(e) => setCampaignId(e.target.value)}
-              className="rounded-md border border-[#E2E7F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#111111] focus:outline-none"
-            >
-              <option value="">All campaigns</option>
-              {campaigns.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+            <div ref={campaignMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setCampaignMenuOpen((prev) => !prev)}
+                aria-haspopup="listbox"
+                aria-expanded={campaignMenuOpen}
+                aria-label="Filter by campaign"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E2E7F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-slate-300 focus:border-[#2A5BD7] focus:outline-none"
+              >
+                <span className="max-w-[140px] truncate">
+                  {campaignId
+                    ? (campaigns.find((c) => c.id === campaignId)?.name ?? 'Campaign')
+                    : 'All campaigns'}
+                </span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-150 ${
+                    campaignMenuOpen ? 'rotate-180 text-[#2A5BD7]' : ''
+                  }`}
+                />
+              </button>
+
+              {campaignMenuOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Campaign filter options"
+                  className="absolute right-0 z-30 mt-1.5 max-h-60 w-52 overflow-y-auto rounded-xl border border-[#E2E7F0] bg-white p-1.5 shadow-lg"
+                >
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={campaignId === ''}
+                    onClick={() => {
+                      setCampaignId('');
+                      setCampaignMenuOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs font-semibold transition ${
+                      campaignId === ''
+                        ? 'bg-[#EEF4FF] text-[#2A5BD7] dark:bg-slate-800 dark:text-[#8CB4FF]'
+                        : 'text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <span>All campaigns</span>
+                    {campaignId === '' && (
+                      <Check className="h-3.5 w-3.5 text-[#2A5BD7] dark:text-[#8CB4FF]" />
+                    )}
+                  </button>
+                  <div className="my-1 h-px bg-slate-100 dark:bg-slate-800" />
+                  {campaigns.map((c) => {
+                    const selected = campaignId === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => {
+                          setCampaignId(c.id);
+                          setCampaignMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5 text-left text-xs font-medium transition ${
+                          selected
+                            ? 'bg-[#EEF4FF] font-semibold text-[#2A5BD7] dark:bg-slate-800 dark:text-[#8CB4FF]'
+                            : 'text-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                        }`}
+                      >
+                        <span className="truncate">{c.name}</span>
+                        {selected && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-[#2A5BD7] dark:text-[#8CB4FF]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
           <Link
             href="/dashboard"

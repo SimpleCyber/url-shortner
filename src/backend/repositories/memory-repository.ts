@@ -465,13 +465,19 @@ export class MemoryRepository implements StorageRepository {
     }
   }
 
-  async getBioPageByWorkspaceId(workspaceId: string): Promise<StoredBioPage | null> {
+  async listBioPagesByWorkspaceId(workspaceId: string): Promise<StoredBioPage[]> {
+    const list: StoredBioPage[] = [];
     for (const bio of this.bioPages.values()) {
       if (bio.workspaceId === workspaceId) {
-        return clone(bio);
+        list.push(clone(bio));
       }
     }
-    return null;
+    return list.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  }
+
+  async getBioPageByWorkspaceId(workspaceId: string): Promise<StoredBioPage | null> {
+    const list = await this.listBioPagesByWorkspaceId(workspaceId);
+    return list[0] ?? null;
   }
 
   async getBioPageBySlug(slug: string): Promise<StoredBioPage | null> {
@@ -483,15 +489,26 @@ export class MemoryRepository implements StorageRepository {
 
   async upsertBioPage(input: UpsertBioPageRecordInput): Promise<StoredBioPage> {
     let existing: StoredBioPage | undefined;
-    for (const bio of this.bioPages.values()) {
-      if (bio.workspaceId === input.workspaceId) {
-        existing = bio;
-        break;
+    if (input.targetBioId) {
+      const target = this.bioPages.get(input.targetBioId);
+      if (target && target.workspaceId === input.workspaceId) {
+        existing = target;
+      }
+    } else if (!input.createNew) {
+      for (const bio of this.bioPages.values()) {
+        if (bio.workspaceId === input.workspaceId) {
+          existing = bio;
+          break;
+        }
       }
     }
 
     const existingSlug = this.bioSlugs.get(input.slug);
-    if (existingSlug && existingSlug.workspaceId !== input.workspaceId) {
+    if (
+      existingSlug &&
+      (existingSlug.workspaceId !== input.workspaceId ||
+        (existing ? existingSlug.bioId !== existing.id : true))
+    ) {
       throw new ConflictError(`The bio slug "${input.slug}" is already taken.`);
     }
 
@@ -542,6 +559,8 @@ export class MemoryRepository implements StorageRepository {
       bio: input.bio,
       theme: input.theme,
       accentColor: input.accentColor,
+      avatarType: input.avatarType,
+      avatarValue: input.avatarValue,
       items,
       viewCount: existing ? existing.viewCount : 0,
       createdAt: existing ? existing.createdAt : input.nowIso,
@@ -557,6 +576,18 @@ export class MemoryRepository implements StorageRepository {
     });
 
     return clone(stored);
+  }
+
+  async deleteBioPage(workspaceId: string, bioId: string): Promise<void> {
+    const existing = this.bioPages.get(bioId);
+    if (!existing) {
+      throw new NotFoundError('Bio page not found.');
+    }
+    if (existing.workspaceId !== workspaceId) {
+      throw new ForbiddenError('Bio page does not belong to the active workspace.');
+    }
+    this.bioPages.delete(bioId);
+    this.bioSlugs.delete(existing.slug);
   }
 
   async incrementBioView(bioId: string): Promise<StoredBioPage | null> {

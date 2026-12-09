@@ -99,7 +99,7 @@ export function EngagementChart({
 
   if (points.length === 0) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-xs text-slate-500">
+      <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/60 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400">
         No engagement data in this period yet.
       </div>
     );
@@ -134,9 +134,9 @@ export function EngagementChart({
               x2={width - padX}
               y1={y}
               y2={y}
-              stroke="#E5E7EB"
               strokeWidth="1"
               strokeDasharray={frac === 1 ? undefined : '4 4'}
+              className="stroke-slate-200 dark:stroke-slate-800"
             />
           );
         })}
@@ -267,8 +267,8 @@ export function AnalyticsOverviewCard({
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
                     delta >= 0
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-rose-50 text-rose-700'
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
                   }`}
                 >
                   {delta >= 0 ? (
@@ -295,8 +295,8 @@ export function AnalyticsOverviewCard({
                   onClick={() => onWindowChange(w)}
                   className={`rounded px-3 py-1 text-xs font-semibold transition ${
                     windowRange === w
-                      ? 'bg-white text-[#0B1736] shadow-2xs'
-                      : 'text-slate-600 hover:text-[#0B1736]'
+                      ? 'bg-white text-[#0B1736] shadow-2xs dark:bg-slate-800 dark:text-white'
+                      : 'text-slate-600 hover:text-[#0B1736] dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   {w}
@@ -334,8 +334,8 @@ export function AnalyticsOverviewCard({
                 onClick={() => setInsightTab('links')}
                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                   insightTab === 'links'
-                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
+                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7] dark:border-[#5B8DEF] dark:bg-[#2A5BD7]/20 dark:text-[#8CB4FF]'
+                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Link2 className="h-3 w-3" />
@@ -346,8 +346,8 @@ export function AnalyticsOverviewCard({
                 onClick={() => setInsightTab('sources')}
                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                   insightTab === 'sources'
-                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
+                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7] dark:border-[#5B8DEF] dark:bg-[#2A5BD7]/20 dark:text-[#8CB4FF]'
+                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Globe className="h-3 w-3" />
@@ -358,8 +358,8 @@ export function AnalyticsOverviewCard({
                 onClick={() => setInsightTab('devices')}
                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                   insightTab === 'devices'
-                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
+                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7] dark:border-[#5B8DEF] dark:bg-[#2A5BD7]/20 dark:text-[#8CB4FF]'
+                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <MonitorSmartphone className="h-3 w-3" />
@@ -370,8 +370,8 @@ export function AnalyticsOverviewCard({
                 onClick={() => setInsightTab('campaigns')}
                 className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${
                   insightTab === 'campaigns'
-                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7]'
-                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900'
+                    ? 'border-[#2A5BD7] bg-[#EEF4FF] text-[#2A5BD7] dark:border-[#5B8DEF] dark:bg-[#2A5BD7]/20 dark:text-[#8CB4FF]'
+                    : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Tag className="h-3 w-3" />

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { WORKSPACE_SESSION_COOKIE_NAME } from '@/shared/constants';
 import {
-  getWorkspaceBioPage,
+  deleteWorkspaceBioPage,
+  listWorkspaceBioPages,
   upsertWorkspaceBioPage,
 } from '@/backend/services/bio-service';
 import { toHttpErrorResponse, UnauthorizedError } from '@/backend/services/errors';
@@ -25,8 +26,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const token = req.cookies.get(WORKSPACE_SESSION_COOKIE_NAME)?.value ?? null;
   try {
     const workspace = await requireWorkspaceSession(token);
-    const bioPage = await getWorkspaceBioPage(workspace.id);
-    return NextResponse.json({ bioPage }, { status: 200 });
+    const bioPages = await listWorkspaceBioPages(workspace.id);
+    return NextResponse.json(
+      { bioPage: bioPages[0] ?? null, bioPages },
+      { status: 200 },
+    );
   } catch (err) {
     return buildErrorResponse(err, Boolean(token));
   }
@@ -55,6 +59,24 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
   try {
     const bioPage = await upsertWorkspaceBioPage(workspaceId, payload);
     return NextResponse.json({ bioPage }, { status: 200 });
+  } catch (err) {
+    return buildErrorResponse(err, Boolean(token));
+  }
+}
+
+export async function DELETE(req: NextRequest): Promise<NextResponse> {
+  const token = req.cookies.get(WORKSPACE_SESSION_COOKIE_NAME)?.value ?? null;
+  try {
+    const workspace = await requireWorkspaceSession(token);
+    const bioId = req.nextUrl.searchParams.get('bioId')?.trim() ?? '';
+    if (!bioId) {
+      return NextResponse.json(
+        { error: 'bioId query parameter is required.', code: 'BIO_ID_REQUIRED' },
+        { status: 400 },
+      );
+    }
+    await deleteWorkspaceBioPage(workspace.id, bioId);
+    return NextResponse.json({ ok: true }, { status: 200 });
   } catch (err) {
     return buildErrorResponse(err, Boolean(token));
   }
