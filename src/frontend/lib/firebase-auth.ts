@@ -1,11 +1,13 @@
 'use client';
 
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile,
   type Auth,
@@ -57,6 +59,14 @@ export function formatFirebaseAuthError(err: unknown): string {
       return 'Password should be at least 6 characters.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please wait a moment and try again.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completing.';
+    case 'auth/popup-blocked':
+      return 'Popup was blocked by your browser. Please allow popups and try again.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already exists with this email using a different sign-in method.';
+    case 'auth/unauthorized-domain':
+      return 'This domain is not authorized for Google Sign-In in Firebase Console.';
     default:
       return err instanceof Error ? err.message : 'Authentication failed. Please try again.';
   }
@@ -110,6 +120,19 @@ export async function resetPasswordWithEmail(email: string): Promise<void> {
     );
   }
   await sendPasswordResetEmail(auth, email.trim());
+}
+
+export async function signInWithGoogle(): Promise<AuthUser> {
+  const auth = getFirebaseAuth();
+  if (!auth) {
+    throw new Error(
+      'Firebase Auth is not configured. Add NEXT_PUBLIC_FIREBASE_* keys to .env.local.',
+    );
+  }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  const cred = await signInWithPopup(auth, provider);
+  return toAuthUser(cred.user);
 }
 
 export async function signOutAuth(): Promise<void> {

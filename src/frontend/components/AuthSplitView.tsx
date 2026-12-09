@@ -9,6 +9,7 @@ import {
   formatFirebaseAuthError,
   resetPasswordWithEmail,
   signInWithEmail,
+  signInWithGoogle,
   signUpWithEmail,
   subscribeAuthState,
 } from '@/frontend/lib/firebase-auth';
@@ -78,6 +79,7 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
@@ -87,7 +89,21 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
         router.replace('/dashboard');
       }
     });
-    return () => unsub();
+    const handleGoogleAuth = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+      router.replace('/dashboard');
+    } catch (err) {
+      setErrorMsg(formatFirebaseAuthError(err));
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  return () => unsub();
   }, [router]);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -130,6 +146,20 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
     }
   };
 
+  const handleGoogleAuth = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+      router.replace('/dashboard');
+    } catch (err) {
+      setErrorMsg(formatFirebaseAuthError(err));
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
   return (
     <div className="grid min-h-screen w-full grid-cols-1 bg-white lg:grid-cols-[1.18fr_0.82fr]">
       {/* Left Auth Column */}
@@ -162,8 +192,42 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
             )}
           </p>
 
+          {/* Google Sign-In / Sign-Up */}
+          <button
+            type="button"
+            onClick={handleGoogleAuth}
+            disabled={googleLoading || submitting}
+            className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-md border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#0B1736] transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+              />
+            </svg>
+            <span>{googleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+          </button>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200" />
+            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">or</span>
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
+
           {/* Email + Password Form */}
-          <form onSubmit={handleEmailSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleEmailSubmit} className="space-y-4">
             {!isLogin && (
               <div>
                 <label htmlFor="auth-fullname" className="block text-sm font-semibold text-[#0B1736]">
