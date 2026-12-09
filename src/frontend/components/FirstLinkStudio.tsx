@@ -70,7 +70,7 @@ export function FirstLinkStudio({ onDismiss }: FirstLinkStudioProps = {}) {
       <div className="flex min-h-screen w-full items-center justify-center bg-white">
         <div className="flex flex-col items-center gap-3">
           <BitlyWordmark compact />
-          <p className="text-sm font-medium text-slate-500">Loading workspace...</p>
+          <p className="text-sm font-medium text-slate-500">Loading...</p>
         </div>
       </div>
     );

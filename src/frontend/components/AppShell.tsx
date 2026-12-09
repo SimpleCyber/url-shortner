@@ -23,6 +23,7 @@ import {
 import { useWorkspace } from '@/frontend/hooks/use-workspace';
 import { ThemeToggle } from '@/frontend/components/ThemeToggle';
 import { PageNotFound404 } from '@/frontend/components/PageNotFound404';
+import { AnimatedLogoMascot } from '@/frontend/components/AnimatedLogoMascot';
 import { isAdminEmail } from '@/shared/admin';
 import {
   signOutAuth,
@@ -57,6 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [provisioning, setProvisioning] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     const unsub = subscribeAuthState((user) => {
@@ -73,11 +75,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [authLoading, authUser, isLoading, workspace, provisioning, ensureWorkspace]);
 
-  if (!authLoading && !authUser) {
+  if (!authLoading && !authUser && !signingOut) {
     return <PageNotFound404 backHref="/" />;
   }
 
-  if (authLoading || isLoading || !authUser || !workspace) {
+  if (signingOut || authLoading || isLoading || !authUser || !workspace) {
     return (
       <div className="flex min-h-screen w-full items-center justify-center bg-[#FAFAFA]">
         <div className="flex flex-col items-center gap-3">
@@ -87,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             alt="Loading"
             className="h-11 w-11 animate-pulse rounded-xl object-contain"
           />
-          <p className="text-sm font-medium text-neutral-600">Loading your workspace...</p>
+          <p className="text-sm font-medium text-neutral-600">Loading...</p>
         </div>
       </div>
     );
@@ -111,10 +113,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const handleLeave = async () => {
+    setSigningOut(true);
     setSwitcherOpen(false);
     await signOutAuth();
     await leaveWorkspace();
-    router.replace('/login');
+    router.replace('/');
   };
 
   return (
@@ -318,23 +321,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Top Header */}
         <header className="sticky top-0 z-30 border-b border-[#E2E7F0]/70 bg-white">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-            {/* Mobile Hamburger & Brand */}
-            <div className="flex items-center gap-2 md:hidden">
+            {/* Hamburger (mobile) & Brand Logo (all screens) */}
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 aria-label="Open navigation menu"
                 onClick={() => setMobileMenuOpen(true)}
-                className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
+                className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 md:hidden"
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <Link href="/dashboard" className="flex items-center gap-1.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/logo.png"
-                  alt="Brand logo"
-                  className="h-7 w-7 rounded-md object-contain"
-                />
+              <Link href="/dashboard" className="flex items-center gap-2">
+                <AnimatedLogoMascot className="h-7 w-7" badge={false} />
+                <span className="hidden text-sm font-bold tracking-tight text-[#0B1736] sm:inline">
+                  LinkStudio
+                </span>
               </Link>
             </div>
 
@@ -460,7 +461,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">
-                Workspace &amp; Privacy Guide
+                LinkStudio &amp; Privacy Guide
               </h2>
               <button
                 type="button"
@@ -471,13 +472,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <div className="space-y-4 text-sm text-slate-600">
-              <div className="space-y-2 rounded-lg border border-[#E2E7F0] bg-[#FAFBFD] p-4">
-                <p className="font-semibold text-[#0B1736]">Active Workspace</p>
-                <p className="text-xs leading-relaxed text-slate-600">
-                  Workspace: <span className="font-semibold text-[#0B1736]">{workspace.name}</span>{' '}
-                  (<span className="font-mono">{workspace.normalizedName}</span>)
-                </p>
-              </div>
               <div className="space-y-2 rounded-lg border border-[#E2E7F0] bg-[#FAFBFD] p-4">
                 <p className="font-semibold text-slate-900">Privacy-Safe Telemetry</p>
                 <p className="text-xs leading-relaxed text-slate-600">

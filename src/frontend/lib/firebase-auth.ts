@@ -1,13 +1,11 @@
 'use client';
 
 import {
-  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   updateProfile,
   type Auth,
@@ -57,10 +55,6 @@ export function formatFirebaseAuthError(err: unknown): string {
       return 'An account with this email already exists. Try logging in instead.';
     case 'auth/weak-password':
       return 'Password should be at least 6 characters.';
-    case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed before completing.';
-    case 'auth/popup-blocked':
-      return 'Popup was blocked by your browser. Please allow popups and try again.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please wait a moment and try again.';
     default:
@@ -77,19 +71,6 @@ export function subscribeAuthState(cb: (user: AuthUser | null) => void): Unsubsc
   return onAuthStateChanged(auth, (user) => {
     cb(user ? toAuthUser(user) : null);
   });
-}
-
-export async function signInWithGoogle(): Promise<AuthUser> {
-  const auth = getFirebaseAuth();
-  if (!auth) {
-    throw new Error(
-      'Firebase Auth is not configured. Add NEXT_PUBLIC_FIREBASE_* keys to .env.local.',
-    );
-  }
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
-  const cred = await signInWithPopup(auth, provider);
-  return toAuthUser(cred.user);
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<AuthUser> {

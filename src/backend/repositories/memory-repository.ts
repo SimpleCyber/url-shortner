@@ -65,6 +65,30 @@ export class MemoryRepository implements StorageRepository {
     this.clickEvents = [];
   }
 
+  exportState() {
+    return {
+      workspaces: Array.from(this.workspaces.entries()),
+      workspaceNames: Array.from(this.workspaceNames.entries()),
+      links: Array.from(this.links.entries()),
+      aliases: Array.from(this.aliases.entries()),
+      campaigns: Array.from(this.campaigns.entries()),
+      bioPages: Array.from(this.bioPages.entries()),
+      bioSlugs: Array.from(this.bioSlugs.entries()),
+      clickEvents: this.clickEvents,
+    };
+  }
+
+  importState(raw: ReturnType<MemoryRepository['exportState']>): void {
+    if (raw.workspaces) this.workspaces = new Map(raw.workspaces);
+    if (raw.workspaceNames) this.workspaceNames = new Map(raw.workspaceNames);
+    if (raw.links) this.links = new Map(raw.links);
+    if (raw.aliases) this.aliases = new Map(raw.aliases);
+    if (raw.campaigns) this.campaigns = new Map(raw.campaigns);
+    if (raw.bioPages) this.bioPages = new Map(raw.bioPages);
+    if (raw.bioSlugs) this.bioSlugs = new Map(raw.bioSlugs);
+    if (raw.clickEvents) this.clickEvents = raw.clickEvents;
+  }
+
   async createWorkspace(input: {
     id: string;
     name: string;

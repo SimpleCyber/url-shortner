@@ -81,7 +81,7 @@ export default function DashboardPage() {
             alt="Loading"
             className="h-11 w-11 animate-pulse rounded-xl object-contain"
           />
-          <p className="text-sm font-medium text-neutral-600">Loading your workspace...</p>
+          <p className="text-sm font-medium text-neutral-600">Loading...</p>
         </div>
       </div>
     );

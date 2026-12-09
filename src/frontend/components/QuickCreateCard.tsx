@@ -21,6 +21,7 @@ import {
   Tag,
 } from 'lucide-react';
 import type { CampaignDTO, LinkDTO } from '@/shared/types';
+import { CreatingMascotLabel } from '@/frontend/components/AnimatedLogoMascot';
 import { DEFAULT_QR_CONFIG } from '@/shared/constants';
 import { isValidQrTarget, normalizeDestinationUrl } from '@/shared/validation';
 import { apiClient, ApiClientError, formatShortUrl } from '@/frontend/lib/api-client';
@@ -264,7 +265,11 @@ export function QuickCreateCard({ campaigns, onLinkCreated }: QuickCreateCardPro
                       : 'bg-[#E2E8F0] text-slate-500 hover:bg-[#CBD5E1] hover:text-[#111111]'
                   } disabled:opacity-60`}
                 >
-                  {submitting ? 'Creating...' : 'Create your short link'}
+                  {submitting ? (
+                    <CreatingMascotLabel label="Creating" />
+                  ) : (
+                    'Create your short link'
+                  )}
                 </button>
               </div>
             </div>

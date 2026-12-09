@@ -3,9 +3,14 @@ import './globals.css';
 import { WorkspaceProvider } from '@/frontend/hooks/use-workspace';
 
 export const metadata: Metadata = {
-  title: 'Bitly Studio — Short Links, QR Codes, Campaigns & Analytics',
+  title: 'LinkStudio — Short Links, QR Codes, Campaigns & Analytics',
   description:
-    'Modular URL shortener with unique workspaces, QR code studio, campaign UTM tracking, link-in-bio pages, and privacy-safe analytics.',
+    'Modular URL shortener with QR code studio, campaign UTM tracking, link-in-bio pages, and privacy-safe analytics.',
+  icons: {
+    icon: '/logo.png',
+    shortcut: '/logo.png',
+    apple: '/logo.png',
+  },
 };
 
 export default function RootLayout({
