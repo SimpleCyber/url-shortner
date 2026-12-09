@@ -89,21 +89,7 @@ export function AuthSplitView({ mode }: AuthSplitViewProps) {
         router.replace('/dashboard');
       }
     });
-    const handleGoogleAuth = async () => {
-    setErrorMsg(null);
-    setInfoMsg(null);
-    setGoogleLoading(true);
-    try {
-      await signInWithGoogle();
-      router.replace('/dashboard');
-    } catch (err) {
-      setErrorMsg(formatFirebaseAuthError(err));
-    } finally {
-      setGoogleLoading(false);
-    }
-  };
-
-  return () => unsub();
+    return () => unsub();
   }, [router]);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
