@@ -14,6 +14,7 @@ import {
   Link2,
   LogOut,
   Menu,
+  MessageCircle,
   Plus,
   Search,
   Settings,
@@ -511,6 +512,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </div>
                 )}
               </div>
+
+              {!pathname.startsWith('/admin') && (
+                <button
+                  id="chat-with-us"
+                  type="button"
+                  aria-label="Chat with support"
+                  title="Chat with support"
+                  onClick={() => window.$HelpDeck?.toggle?.()}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#E2E7F0] bg-white px-2.5 text-xs font-semibold text-[#0B1736] transition hover:bg-slate-50"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-[#2A5BD7]" />
+                  <span className="hidden sm:inline">Support</span>
+                </button>
+              )}
 
               <button
                 type="button"
